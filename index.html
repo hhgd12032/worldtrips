@@ -842,6 +842,10 @@ body.typing .scrollbtns,body:has(#ovl.show) .scrollbtns{display:none}
 .xsheet-foot{display:grid!important;grid-template-columns:auto 1fr 1fr;gap:8px}
 .xsheet-foot .btn{justify-content:center}
 @media (max-width:1020px){.xrow{grid-template-columns:auto minmax(0,1fr) auto auto!important;gap:10px;padding:12px 6px}.xrow .am{font-size:15px}}
+/* v18: 記一筆按鈕與輸入框同高 */
+#expForm .exp-submit{min-height:43px;font-size:15px;border-radius:12px}
+@media (max-width:1020px){#expForm .exp-submit{min-height:46px}}
+.settle-chk{align-items:center!important}.settle-chk input{margin-top:0}
 
 </style>
 </head>
@@ -1830,10 +1834,10 @@ function renderSplit(){
         <div class="field full"><label>項目</label><input class="inp" name="item" placeholder="例如：Grab 機場、Bún chả 午餐" maxlength="60" required></div>
         <div class="field full"><label>金額（${ui.cur}）</label><input class="inp mono" name="amount" type="number" inputmode="decimal" step="any" min="0" placeholder="0" required></div>
         <div class="field full"><label>誰先付</label><div class="pick">${t.members.map(m=>`<button type="button" class="${ui.payer===m.id?'on':''}" data-act="exp-payer" data-id="${m.id}">${avaHtml(m.animal,'sm')}${esc(m.name)}</button>`).join('')}</div></div>
-        <label class="field full settle-chk"><input type="checkbox" name="settled"${expEdit&&(t.expenses.find(e=>e.id===expEdit)||{}).settled?' checked':''}><span><b>已另外結清</b><small>例如機票、住宿已經先算好錢，只記錄金額，不列入下方結算</small></span></label>
+        <label class="field full settle-chk"><input type="checkbox" name="settled"${expEdit&&(t.expenses.find(e=>e.id===expEdit)||{}).settled?' checked':''}><span><b>已另外結清</b></span></label>
         <div class="field full"><label style="display:flex;justify-content:space-between">分給誰 <a href="#" data-act="exp-all" style="text-transform:none;letter-spacing:0">全選</a></label><div class="pick">${t.members.map(m=>`<button type="button" class="${shares.includes(m.id)?'on':''}" data-act="exp-share" data-id="${m.id}">${avaHtml(m.animal,'sm')}${esc(m.name)}</button>`).join('')}</div></div>
       </div>
-      ${expEdit?`<div style="display:flex;gap:8px;margin-top:14px"><button class="btn" type="button" data-act="exp-cancel" style="flex:1;justify-content:center">取消</button><button class="btn mango" type="submit" style="flex:2;justify-content:center">${ic('check')}儲存修改</button></div>`:`<button class="btn mango" style="margin-top:14px;width:100%;justify-content:center" type="submit">${ic('plus')}記一筆</button>`}
+      ${expEdit?`<div style="display:flex;gap:8px;margin-top:14px"><button class="btn exp-submit" type="button" data-act="exp-cancel" style="flex:1;justify-content:center">取消</button><button class="btn mango exp-submit" type="submit" style="flex:2;justify-content:center">${ic('check')}儲存修改</button></div>`:`<button class="btn mango exp-submit" style="margin-top:14px;width:100%;justify-content:center" type="submit">${ic('plus')}記一筆</button>`}
     </form>
     <div class="card panel">
       <h3>${ic('swap')}快速換算 <span class="r"><span class="hint">參考匯率，請自行更新</span></span></h3>
@@ -1851,7 +1855,6 @@ function renderSplit(){
       <h3>${ic('file')}支出明細 <span class="r"><span class="seg"><button class="${asc?'':'on'}" data-act="exp-sort" data-s="desc">新→舊</button><button class="${asc?'on':''}" data-act="exp-sort" data-s="asc">舊→新</button></span></span></h3>
       ${Object.keys(totals).length?`<div class="hint" style="margin:-4px 0 8px">合計 ${Object.entries(totals).map(([c,v])=>`<b class="mono" style="color:var(--ink)">${money(v,c)}</b>`).join(' ＋ ')}${Object.keys(stTot).length?`<br>其中已結清 ${Object.entries(stTot).map(([c,v])=>money(v,c)).join(' ＋ ')}`:''}</div>`:''}
       <div class="xlist">${exps.length?exps.map(e=>`<div class="xrow${expEdit===e.id?' editing':''}${e.settled?' settled':''}" data-act="exp-sheet" data-id="${e.id}" role="button" tabindex="0"><div class="dt">${e.date?md(e.date):''}<br>${e.date?'週'+wk(e.date):''}</div><div class="it"><b>${esc(e.item)}</b><small>${esc(mem(e.payer))} 先付 · ${(e.shares||[]).length} 人分${e.settled?' · <span class="settled-tag">已結清</span>':''}</small></div><div class="am">${money(+e.amount,e.cur)}</div><span class="x-more">${ic('chev')}</span></div>`).join(''):'<div class="hint">還沒有支出紀錄。</div>'}</div>
-      ${exps.length?`<div class="hint" style="margin-top:8px">點一筆可以編輯、標記已結清或刪除。</div>`:''}
       <div class="ledger-tools"><button class="btn sm ghost" data-act="ledger-copy">${ic('copy')}備份帳目</button><button class="btn sm ghost" data-act="ledger-import">${ic('upload')}還原備份</button></div>
     </div>
   </div>`;
