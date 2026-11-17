@@ -846,6 +846,30 @@ body.typing .scrollbtns,body:has(#ovl.show) .scrollbtns{display:none}
 #expForm .exp-submit{min-height:43px;font-size:15px;border-radius:12px}
 @media (max-width:1020px){#expForm .exp-submit{min-height:46px}}
 .settle-chk{align-items:center!important}.settle-chk input{margin-top:0}
+/* v19: 待辦手機版重排 */
+.titem{display:grid!important;grid-template-columns:22px minmax(0,1fr) auto;column-gap:12px;align-items:center;flex-wrap:nowrap}
+.titem .tx{min-width:0;line-height:1.45;word-break:break-word}
+.titem .each-tag{white-space:nowrap}
+.titem .who-done,.titem .t-right{grid-column:3;justify-self:end;margin-left:0}
+.titem .mode-btn,.titem .ibtn{display:none}
+body.editing .titem{grid-template-columns:22px minmax(0,1fr) auto auto auto auto}
+body.editing .titem .mode-btn,body.editing .titem .ibtn{display:inline-flex;opacity:1;pointer-events:auto}
+body.editing .titem .who-done{grid-column:auto}
+.titem .tx-edit{grid-column:2}
+.tadd{display:flex;align-items:center;gap:10px;padding:10px 16px 4px 20px}
+.tadd input{flex:1;min-width:0}
+.tadd-seg{flex:none}
+.tadd-seg button{padding:4px 10px;font-size:12px}
+@media (max-width:1020px){.titem{padding:12px 16px;column-gap:12px}.titem .bx{width:24px;height:24px}.titem .tx{font-size:15px}.tadd{padding:12px 16px 6px}}
+@media (max-width:1020px){
+  body.editing .titem{grid-template-columns:24px minmax(0,1fr) auto auto;row-gap:6px}
+  body.editing .titem .bx{grid-row:1}
+  body.editing .titem .tx{grid-column:2/4;grid-row:1}
+  body.editing .titem .who-done{grid-column:4;grid-row:1;justify-self:end}
+  body.editing .titem .mode-btn{grid-column:2;grid-row:2;justify-self:start}
+  body.editing .titem [data-act=todo-edit]{grid-column:3;grid-row:2}
+  body.editing .titem [data-act=todo-del]{grid-column:4;grid-row:2;justify-self:end}
+}
 
 </style>
 </head>
@@ -1775,7 +1799,7 @@ function todoState(it){const t=T();if(it.each){const ids=t.members.map(m=>m.id),
 function renderTodo(){
   const t=T();const all=t.todos.flatMap(g=>g.items),done=all.filter(x=>todoState(x).done).length,p=all.length?done/all.length*100:0;
   $('#todoBody').innerHTML=`<div class="card todo-top"><b>${done}<span style="font-size:16px;color:var(--muted)"> / ${all.length}</span></b><div class="prog"><i style="width:${p}%"></i></div><span class="mono" style="font-size:12px;color:var(--muted)">${p>=100?'ALL SET ✓':Math.round(p)+'% READY'}</span></div>
-  <div class="todo-legend hint">${ic('users')}<b>每人各自</b>的項目大家分開勾，右邊會顯示已完成的旅伴；其他項目一人勾選就算全體完成。</div>
+  <div class="todo-legend hint">${ic('users')}標<b>每人</b>的項目每個人各自勾，右邊顯示誰完成了；其他項目一人勾就算完成。</div>
   <div class="todos">${t.todos.map(g=>`<div class="card tgroup"><h3>${esc(g.title)}<small>${g.items.filter(x=>todoState(x).done).length}/${g.items.length}</small>
 </h3>${edbar('group-edit','group-del',g.id,'','改名稱')}
     ${g.items.map(it=>{const s=todoState(it);const checked=s.each?s.me:s.done;
@@ -1785,7 +1809,7 @@ function renderTodo(){
       <button class="btn sm mode-btn edit-only" data-act="todo-mode" data-g="${g.id}" data-id="${it.id}" title="切換共用／每人各自">${s.each?'改共用':'改每人'}</button>
       <button class="ibtn sm plain" data-act="todo-edit" data-g="${g.id}" data-id="${it.id}" title="編輯">${ic('pencil')}</button>
       <button class="ibtn sm plain" data-act="todo-del" data-g="${g.id}" data-id="${it.id}" title="刪除">${ic('x')}</button></div>`}).join('')}
-    <form class="tadd" data-g="${g.id}"><input placeholder="＋ 新增一項，按 Enter" maxlength="120"><button type="button" class="chip ${((S.ui.tEach||{})[g.id])?'on':''}" data-act="tadd-mode" data-g="${g.id}">${ic('users')}每人各自</button></form>
+    <form class="tadd" data-g="${g.id}"><input placeholder="＋ 新增一項，按 Enter" maxlength="120"><span class="seg tadd-seg" title="新增的項目要大家共用一個勾，還是每人各自勾"><button type="button" class="${((S.ui.tEach||{})[g.id])?'':'on'}" data-act="tadd-mode" data-g="${g.id}" data-v="0">共用</button><button type="button" class="${((S.ui.tEach||{})[g.id])?'on':''}" data-act="tadd-mode" data-g="${g.id}" data-v="1">每人</button></span></form>
   </div>`).join('')}</div>`;
   $$('#todoBody .tadd').forEach(f=>f.onsubmit=e=>{e.preventDefault();const v=f.querySelector('input').value.trim();if(!v)return;const each=!!(S.ui.tEach||{})[f.dataset.g];T().todos.find(g=>g.id===f.dataset.g).items.push(each?{id:uid('ti'),text:v,each:true,doneBy:{}}:{id:uid('ti'),text:v});save();renderTodo();const n=$(`#todoBody .tadd[data-g="${f.dataset.g}"] input`);n&&n.focus()});
 }
@@ -2330,7 +2354,7 @@ const A={
    if(it.each){const go=()=>{const x=find(),me=myId();x.doneBy=x.doneBy||{};if(x.doneBy[me])delete x.doneBy[me];else x.doneBy[me]=true;save();renderTodo()};if(!myId())return pickMe(go);return go()}
    it.done=!it.done;save();renderTodo()},
  'todo-mode':(el,e)=>{e.stopPropagation();const it=T().todos.find(g=>g.id===el.dataset.g).items.find(i=>i.id===el.dataset.id);if(it.each){it.each=false;it.done=todoState({...it,each:true}).done;delete it.doneBy}else{it.each=true;it.doneBy={};if(it.done&&myId())it.doneBy[myId()]=true;delete it.done}save();renderTodo()},
- 'tadd-mode':el=>{S.ui.tEach=S.ui.tEach||{};S.ui.tEach[el.dataset.g]=!S.ui.tEach[el.dataset.g];save();el.classList.toggle('on',!!S.ui.tEach[el.dataset.g]);const i=el.parentElement.querySelector('input');i&&i.focus()},
+ 'tadd-mode':el=>{S.ui.tEach=S.ui.tEach||{};const v=el.dataset.v==='1';S.ui.tEach[el.dataset.g]=v;save();el.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('on',(b.dataset.v==='1')===v));const i=el.closest('form').querySelector('input');i&&i.focus()},
  'todo-edit':(el,e)=>{e.stopPropagation();const row=el.closest('.titem'),tx=row&&row.querySelector('.tx');if(!tx||row.querySelector('.tx-edit'))return;
    const find=()=>{const g=T().todos.find(g=>g.id===el.dataset.g);return g&&g.items.find(i=>i.id===el.dataset.id)},it=find();if(!it)return;
    const inp=Object.assign(document.createElement('input'),{className:'inp tx-edit',value:it.text,maxLength:120});tx.replaceWith(inp);row.classList.add('editing');inp.focus();inp.select();
