@@ -870,6 +870,13 @@ body.editing .titem .who-done{grid-column:auto}
   body.editing .titem [data-act=todo-edit]{grid-column:3;grid-row:2}
   body.editing .titem [data-act=todo-del]{grid-column:4;grid-row:2;justify-self:end}
 }
+/* v20: 待辦拖曳排序 */
+.titem.dragging{opacity:.25}
+.drag-ghost.titem{background:var(--paper);border:1.5px solid var(--ink);border-radius:12px}
+.tlist .drop-line,.tlist .drop-line{margin:0 16px}
+.tlist.dz-on{outline-offset:-2px}
+.tlist{min-height:8px}
+.titem{-webkit-touch-callout:none}
 
 </style>
 </head>
@@ -1802,13 +1809,13 @@ function renderTodo(){
   <div class="todo-legend hint">${ic('users')}標<b>每人</b>的項目每個人各自勾，右邊顯示誰完成了；其他項目一人勾就算完成。</div>
   <div class="todos">${t.todos.map(g=>`<div class="card tgroup"><h3>${esc(g.title)}<small>${g.items.filter(x=>todoState(x).done).length}/${g.items.length}</small>
 </h3>${edbar('group-edit','group-del',g.id,'','改名稱')}
-    ${g.items.map(it=>{const s=todoState(it);const checked=s.each?s.me:s.done;
-      return `<div class="titem ${checked?'done':''} ${s.each?'each':''} ${s.done?'all-done':''}" data-act="todo-toggle" data-g="${g.id}" data-id="${it.id}"><span class="bx">${ic('check')}</span>
+    <div class="tlist" data-dz="todo:${g.id}">${g.items.map(it=>{const s=todoState(it);const checked=s.each?s.me:s.done;
+      return `<div class="titem ${checked?'done':''} ${s.each?'each':''} ${s.done?'all-done':''}" data-act="todo-toggle" data-g="${g.id}" data-id="${it.id}" data-sid="${it.id}"><span class="bx">${ic('check')}</span>
       <span class="tx">${esc(it.text)}${s.each?`<span class="each-tag">每人</span>`:''}</span>
       ${s.each?`<span class="who-done" title="${s.n}/${s.total} 人完成">${t.members.filter(m=>s.by[m.id]).map(m=>avaHtml(m.animal,'sm')).join('')}<small>${s.n}/${s.total}</small></span>`:''}
       <button class="btn sm mode-btn edit-only" data-act="todo-mode" data-g="${g.id}" data-id="${it.id}" title="切換共用／每人各自">${s.each?'改共用':'改每人'}</button>
       <button class="ibtn sm plain" data-act="todo-edit" data-g="${g.id}" data-id="${it.id}" title="編輯">${ic('pencil')}</button>
-      <button class="ibtn sm plain" data-act="todo-del" data-g="${g.id}" data-id="${it.id}" title="刪除">${ic('x')}</button></div>`}).join('')}
+      <button class="ibtn sm plain" data-act="todo-del" data-g="${g.id}" data-id="${it.id}" title="刪除">${ic('x')}</button></div>`}).join('')}</div>
     <form class="tadd" data-g="${g.id}"><input placeholder="＋ 新增一項，按 Enter" maxlength="120"><span class="seg tadd-seg" title="新增的項目要大家共用一個勾，還是每人各自勾"><button type="button" class="${((S.ui.tEach||{})[g.id])?'':'on'}" data-act="tadd-mode" data-g="${g.id}" data-v="0">共用</button><button type="button" class="${((S.ui.tEach||{})[g.id])?'on':''}" data-act="tadd-mode" data-g="${g.id}" data-v="1">每人</button></span></form>
   </div>`).join('')}</div>`;
   $$('#todoBody .tadd').forEach(f=>f.onsubmit=e=>{e.preventDefault();const v=f.querySelector('input').value.trim();if(!v)return;const each=!!(S.ui.tEach||{})[f.dataset.g];T().todos.find(g=>g.id===f.dataset.g).items.push(each?{id:uid('ti'),text:v,each:true,doneBy:{}}:{id:uid('ti'),text:v});save();renderTodo();const n=$(`#todoBody .tadd[data-g="${f.dataset.g}"] input`);n&&n.focus()});
@@ -2463,7 +2470,13 @@ function endDrag(cancel){
   $$('[data-dz]').forEach(z=>z.classList.remove('dz-on'));dragEnded=Date.now();
   if(!cancel&&d.zone)applyDrop(d.sid,d.zone,d.before);
 }
+function applyTodoDrop(sid,gid,beforeId){
+  const t=T();let it=null;t.todos.forEach(g=>{const k=g.items.findIndex(i=>i.id===sid);if(k>=0)it=g.items.splice(k,1)[0]});
+  const g=t.todos.find(g=>g.id===gid);if(!it||!g)return renderTodo();
+  const k=beforeId?g.items.findIndex(i=>i.id===beforeId):-1;k<0?g.items.push(it):g.items.splice(k,0,it);save();renderTodo();
+}
 function applyDrop(sid,zone,beforeId){
+  if(zone.startsWith('todo:'))return applyTodoDrop(sid,zone.slice(5),beforeId);
   const t=T(),di=S.ui.day||0,day=t.days[di];if(!day)return;
   const st=day.stops.find(s=>s.id===sid);if(!st||sid===beforeId)return;
   let plan=plannedList(day).filter(s=>s.id!==sid),cand=day.stops.filter(s=>!isPlanned(s)&&s.id!==sid);
@@ -2478,7 +2491,7 @@ function applyDrop(sid,zone,beforeId){
   let press=null;
   const clear=()=>{if(press){clearTimeout(press.timer);press=null}};
   document.addEventListener('pointerdown',e=>{
-    if(e.button!==0||drag)return;const card=e.target.closest('#dayLeft [data-sid]');if(!card||e.target.closest(DRAG_BLOCK))return;
+    if(e.button!==0||drag)return;const card=e.target.closest('#dayLeft [data-sid],#todoBody [data-sid]');if(!card||e.target.closest(DRAG_BLOCK))return;if(card.querySelector('.tx-edit'))return;
     if(!e.target.closest('.grip')&&!card.closest('[data-dz]'))return;
     press={card,x:e.clientX,y:e.clientY,type:e.pointerType,started:false};
     if(e.target.closest('.grip')){e.preventDefault();startDrag(card,e.clientX,e.clientY);press.started=true;return}
@@ -2495,8 +2508,8 @@ function applyDrop(sid,zone,beforeId){
   document.addEventListener('touchend',()=>{clear();if(drag)endDrag(false)});
   document.addEventListener('pointercancel',()=>{if(drag)return;clear()});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&drag)endDrag(true)});
-  document.addEventListener('click',e=>{if(Date.now()-dragEnded<350&&e.target.closest('#dayLeft')){e.stopPropagation();e.preventDefault()}},true);
-  document.addEventListener('contextmenu',e=>{if(e.target.closest('#dayLeft [data-sid]'))e.preventDefault()});
+  document.addEventListener('click',e=>{if(Date.now()-dragEnded<350&&e.target.closest('#dayLeft,#todoBody')){e.stopPropagation();e.preventDefault()}},true);
+  document.addEventListener('contextmenu',e=>{if(e.target.closest('#dayLeft [data-sid],#todoBody [data-sid]'))e.preventDefault()});
 })();
 
 /* boot */
