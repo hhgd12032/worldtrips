@@ -797,6 +797,11 @@ body.is-dragging *{cursor:grabbing!important}
 .imp-step small{display:block;font-size:12px;color:var(--muted,#8a7f78);margin-top:2px}
 .imp-step .btn{margin-top:8px}
 /* v13: 回到頂部／底部 */
+.log-fab{position:fixed;right:68px;bottom:24px;z-index:940;display:inline-flex;align-items:center;gap:6px;height:42px;padding:0 18px 0 14px;border-radius:99px;border:1.5px solid var(--ink);background:var(--sun);color:var(--ink);font:inherit;font-weight:700;font-size:14px;box-shadow:0 3px 0 var(--ink);cursor:pointer;opacity:0;pointer-events:none;transform:translateY(8px);transition:.2s}
+.log-fab.show{opacity:1;pointer-events:auto;transform:none}
+.log-fab:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.log-fab svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+@media (max-width:1020px){.log-fab{right:64px;bottom:calc(88px + env(safe-area-inset-bottom))}}
 .scrollbtns{position:fixed;right:16px;bottom:24px;z-index:940;display:flex;flex-direction:column;gap:8px;opacity:0;pointer-events:none;transform:translateY(8px);transition:.2s}
 .scrollbtns.show{opacity:1;pointer-events:auto;transform:none}
 .scrollbtns button{width:42px;height:42px;border-radius:50%;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);display:grid;place-items:center;cursor:pointer;box-shadow:0 3px 0 var(--ink)}
@@ -904,6 +909,7 @@ body.trip-loading::after{content:'載入旅程中…';position:fixed;inset:0;dis
 .act-tl .stop.pending .scard{border-style:dashed;background:transparent}
 .act-tl .stop.pending .scard h4{color:var(--ink2)}
 .tm small.late{display:block;font-size:10.5px;color:var(--muted);font-weight:400}
+.act-tl .grip{display:inline-flex}
 .act-tl .tm s{display:block;font-size:10.5px;color:var(--muted);font-weight:400}
 .act-tl .actbar{display:flex;gap:6px;margin-top:8px}
 .act-tl .tag.ok{background:var(--leaf);color:#fff;border-color:var(--leaf)}
@@ -1052,6 +1058,7 @@ input[type=date],input[type=time]{cursor:pointer}
   </footer>
 </main>
 
+<button type="button" class="log-fab" id="logFab" data-act="act-log-fab" aria-label="新增紀錄"><svg viewBox="0 0 24 24" class="i"><path d="M12 5v14M5 12h14"/></svg>紀錄</button>
 <div class="scrollbtns" id="scrollBtns"><button type="button" data-act="scroll-top" aria-label="回到最上面" title="回到最上面"><svg viewBox="0 0 24 24" class="i"><path d="M12 19V5"/><path d="m6 11 6-6 6 6"/></svg></button><button type="button" data-act="scroll-bottom" aria-label="到最下面" title="到最下面"><svg viewBox="0 0 24 24" class="i"><path d="M12 5v14"/><path d="m6 13 6 6 6-6"/></svg></button></div>
 <nav class="tabbar" id="tabbar">
   <a href="#overview" data-sec="overview"><svg class="i" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>總覽</a>
@@ -1819,7 +1826,8 @@ function renderDays(){
   const t=T();setTimeout(loadTripWx,0);if(S.ui.day==null||S.ui.day>=t.days.length){const ti=diffDays(t.start,todayIso());S.ui.day=ti>=0&&ti<t.days.length?ti:0}
   const i=S.ui.day,today=todayIso();
   $('#dayTabs').innerHTML=`<button class="dtab add edit-only owner-only" data-act="day-add" data-pos="front">${ic('plus')}<span class="t">加在前面</span></button>`+t.days.map((d,k)=>{const ds=dayDate(t,k);return `<button class="dtab ${k===i?'on':''} ${ds===today?'today':''}" data-act="day" data-i="${k}"><span class="n">DAY ${k+1}</span><span class="t">${esc(d.title||'未命名')}</span><span class="d">${md(ds)}（${wk(ds)}）${multiCity()?` · ${esc(cityOf(d.city).name)}`:''}</span></button>`}).join('')+`<button class="dtab add edit-only owner-only" data-act="day-add" data-pos="end">${ic('plus')}<span class="t">加一天</span></button>`;
-  const day=t.days[i],ds=dayDate(t,i),stops=plannedList(day),cands=day.stops.filter(st=>!isPlanned(st)&&!st.log),paBar=`<div class="pa-bar"><span class="seg"><button class="${actMode()?'':'on'}" data-act="day-mode" data-m="plan">計畫</button><button class="${actMode()?'on':''}" data-act="day-mode" data-m="act">實際</button></span><span class="hint">${actMode()?'標記有沒有去、補上計畫外的事；原本的計畫不會被改動':'切到「實際」記錄這天真正去了哪裡'}</span></div>`;
+  const day=t.days[i],ds=dayDate(t,i),stops=plannedList(day),cands=day.stops.filter(st=>!isPlanned(st)&&!st.log),paBar=`<div class="pa-bar"><span class="seg"><button class="${actMode()?'':'on'}" data-act="day-mode" data-m="plan">計畫</button><button class="${actMode()?'on':''}" data-act="day-mode" data-m="act">實際</button></span></div>`;
+  window.syncLogFab&&syncLogFab();
   if(actMode()){$('#dayLeft').innerHTML=paBar+renderActual(i);renderDayMap();return}
   const pts=[];let n=0,dist=0;
   const card=(st,r,cand)=>{const note=st.note||r.note||'';return `<div class="scard ${cand?'cand':''}" data-act="stop-focus" data-id="${st.id}">
@@ -1877,12 +1885,12 @@ function renderActual(i){
   let n=0;
   const rows=list.map(st=>{
     if(isLog(st)){const pl=logPlace(st),ll=pl&&hasLL(pl);if(ll)n++;
-      return `<li class="stop alog" data-aid="${st.id}" style="--c:${pl&&pl.color||'var(--muted)'}"><div class="tm">${st.at?esc(st.at)+lateTag(st.at):'<span class="nt">—</span>'}</div><div class="rail"><span class="pin lpin">${ll?n:'✎'}</span></div>
-        <div class="scard" data-act="act-log" data-id="${st.id}"><div class="row1">${pl&&pl.name?`<span class="cat-ic" style="--c:${pl.color||'#3B3431'}">${ic(pl.icon||'pin')}</span><h4>${esc(pl.name)}</h4>${st.from?`<span class="tag dash">從 DAY ${(findStop(st.from)||{i:-1}).i+1} 搬來</span>`:''}`:`<h4 class="ltext">${esc(st.text||'')}</h4>`}<span class="acts">${ll?`<a class="ibtn sm plain" href="${esc(pl.url||gmap(pl.lat,pl.lng))}" target="_blank" rel="noopener" title="Google Maps">${ic('nav')}</a>`:''}<button class="ibtn sm plain" data-act="act-log" data-id="${st.id}" title="編輯">${ic('pencil')}</button></span></div>${pl&&pl.name&&st.text?`<div class="note ltext">${esc(st.text)}</div>`:''}</div></li>`}
+      return `<li class="stop alog" data-aid="${st.id}" data-sid="${st.id}" style="--c:${pl&&pl.color||'var(--muted)'}"><div class="tm">${st.at?esc(st.at)+lateTag(st.at):'<span class="nt">—</span>'}</div><div class="rail"><span class="pin lpin">${ll?n:'✎'}</span></div>
+        <div class="scard" data-act="act-log" data-id="${st.id}"><div class="row1"><span class="grip" title="拖曳調整順序"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.2"/><circle cx="15" cy="6" r="1.2"/><circle cx="9" cy="12" r="1.2"/><circle cx="15" cy="12" r="1.2"/><circle cx="9" cy="18" r="1.2"/><circle cx="15" cy="18" r="1.2"/></svg></span>${pl&&pl.name?`<span class="cat-ic" style="--c:${pl.color||'#3B3431'}">${ic(pl.icon||'pin')}</span><h4>${esc(pl.name)}</h4>${st.from?`<span class="tag dash">從 DAY ${(findStop(st.from)||{i:-1}).i+1} 搬來</span>`:''}`:`<h4 class="ltext">${esc(st.text||'')}</h4>`}<span class="acts">${ll?`<a class="ibtn sm plain" href="${esc(pl.url||gmap(pl.lat,pl.lng))}" target="_blank" rel="noopener" title="Google Maps">${ic('nav')}</a>`:''}<button class="ibtn sm plain" data-act="act-log" data-id="${st.id}" title="編輯">${ic('pencil')}</button></span></div>${pl&&pl.name&&st.text?`<div class="note ltext">${esc(st.text)}</div>`:''}</div></li>`}
     const r=resolve(st),ll=hasLL(r);if(ll)n++;const pt=whenLabel(st),moved=st.at&&st.at!==st.time;
-    return `<li class="stop ${st.act==='y'?'done':'pending'}" data-aid="${st.id}" style="--c:${r.color}"><div class="tm">${st.at?`${esc(st.at)}${lateTag(st.at)}${moved&&pt?`<s>${esc(pt)}</s>`:''}`:pt?(st.time?esc(pt):`<span class="slot">${esc(pt)}</span>`):'<span class="nt">—</span>'}</div>
+    return `<li class="stop ${st.act==='y'?'done':'pending'}" data-aid="${st.id}" data-sid="${st.id}" style="--c:${r.color}"><div class="tm">${st.at?`${esc(st.at)}${lateTag(st.at)}${moved&&pt?`<s>${esc(pt)}</s>`:''}`:pt?(st.time?esc(pt):`<span class="slot">${esc(pt)}</span>`):'<span class="nt">—</span>'}</div>
       <div class="rail"><span class="pin" style="${r.home?'color:var(--ink)':''}">${ll?n:'·'}</span></div>
-      <div class="scard" data-act="act-focus" data-id="${st.id}"><div class="row1"><span class="cat-ic" style="--c:${r.color}">${ic(r.icon)}</span><h4>${esc(r.name)}</h4>${st.act==='y'?'<span class="tag ok">✓ 有去</span>':''}
+      <div class="scard" data-act="act-focus" data-id="${st.id}"><div class="row1"><span class="grip" title="拖曳調整順序"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.2"/><circle cx="15" cy="6" r="1.2"/><circle cx="9" cy="12" r="1.2"/><circle cx="15" cy="12" r="1.2"/><circle cx="9" cy="18" r="1.2"/><circle cx="15" cy="18" r="1.2"/></svg></span><span class="cat-ic" style="--c:${r.color}">${ic(r.icon)}</span><h4>${esc(r.name)}</h4>${st.act==='y'?'<span class="tag ok">✓ 有去</span>':''}
         <span class="acts">${ll?`<a class="ibtn sm plain" href="${esc(r.url||gmap(r.lat,r.lng))}" target="_blank" rel="noopener" title="Google Maps">${ic('nav')}</a>`:''}<button class="ibtn sm plain" data-act="act-edit" data-id="${st.id}" title="修改實際時間／備註">${ic('pencil')}</button></span></div>
         ${st.anote?`<div class="note">${esc(st.anote)}</div>`:''}
         ${st.act?'':`<div class="actbar"><button type="button" class="btn sm" data-act="act-set" data-v="y" data-id="${st.id}">${ic('check')}有去</button><button type="button" class="btn sm ghost" data-act="act-set" data-v="n" data-id="${st.id}">沒去</button></div>`}</div></li>`}).join('');
@@ -1891,10 +1899,10 @@ function renderActual(i){
     <div class="day-head">
       <div class="day-num">${pad(i+1)}<small>${md(ds)} · 週${wk(ds)}</small></div>
       <div style="min-width:0;flex:1"><h3>${esc(day.title||'還沒取名的一天')} <span class="tag dash" style="vertical-align:3px">實際</span></h3>${wxChip(i)}
-        <div class="day-area">${plan.length?`計畫 ${plan.length} 站 · 有去 ${plan.filter(s=>s.act==='y').length} · 沒去 ${skipped.length}${pending.length?` · 還沒標 ${pending.length}`:''}`:'這天沒有計畫行程'}${day.stops.filter(isLog).length?` · 紀錄 ${day.stops.filter(isLog).length} 則`:''}</div></div>
+        </div>
       <div class="day-actions">${pending.length?`<button class="btn sm sun" data-act="act-all" data-i="${i}">${ic('check')}這天都照計畫</button>`:''}<button class="btn sm solid" data-act="act-log-add" data-i="${i}">${ic('plus')}紀錄</button></div>
     </div>
-    ${rows?`<ol class="tl act-tl">${rows}</ol>`:`<div class="empty">還沒有紀錄。<br>按「＋ 紀錄」寫下這天發生的事，例如幾點起床、在哪集合。</div>`}
+    ${rows?`<ol class="tl act-tl dz-list" data-dz="act">${rows}</ol>`:`<div class="empty">還沒有紀錄。<br>按「＋ 紀錄」寫下這天發生的事，例如幾點起床、在哪集合。</div>`}
     ${skipHtml}`;
 }
 function actEdit(st){
@@ -1932,6 +1940,16 @@ function logEdit(st,dayI){
       S.ui.day=+o.day},
     onDelete:isNew?null:()=>confirmBox(`刪除這則紀錄？${st.from?'<br><small>原本那天的行程會恢復成「還沒標記」。</small>':''}`,()=>{const f=findStop(st.id);if(f){f.d.stops.splice(f.d.stops.indexOf(f.s),1);restore(st.from);commit()}},'刪除')});
 }
+const effMin=st=>{const a=tMin(st.at);if(a!=null)return a;if(!isLog(st)&&hasWhen(st))return stopRank(st);return null};
+const hhmm=m=>{m=((Math.round(m)%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+function applyActDrop(sid,beforeId){
+  const t=T(),day=t.days[S.ui.day||0];if(!day||sid===beforeId)return;
+  const list=actualList(day),st=list.find(s=>s.id===sid);if(!st)return;
+  const rest=list.filter(s=>s.id!==sid),k=beforeId?rest.findIndex(s=>s.id===beforeId):-1,at=k<0?rest.length:k;
+  let prev=null,next=null;for(let j=at-1;j>=0;j--){const v=effMin(rest[j]);if(v!=null){prev=v;break}}for(let j=at;j<rest.length;j++){const v=effMin(rest[j]);if(v!=null){next=v;break}}
+  let m;if(prev!=null&&next!=null)m=next-prev>=10?Math.round((prev+next)/2/5)*5:Math.round((prev+next)/2);else if(prev!=null)m=prev+30;else if(next!=null)m=Math.max(0,next-30);else{toast('前後都沒有時間，請直接點鉛筆填時間');return renderDays()}
+  const v=hhmm(m),f=findStop(sid);if(!f)return;f.s.at=v;rememberTime(v);commit();setTimeout(()=>toast(`時間改成 ${v}`),60);
+}
 function renderActMap(day){
   const pts=[];let n=0;
   actualList(day).forEach(st=>{const r=isLog(st)?logPlace(st):resolve(st);if(!r||!hasLL(r))return;const done=isLog(st)||st.act==='y';
@@ -1939,8 +1957,12 @@ function renderActMap(day){
     n++;pts.push(r);const m=L.marker([r.lat,r.lng],{icon:mkIcon(r.color||'#3B3431',`<b>${n}</b>`,r.home?'home':'',n*90),zIndexOffset:n*10}).bindPopup(popHtml({...r,cat:isLog(st)?'紀錄 · '+(st.at||''):r.cat})).addTo(dayLayer);
     m.on('click',()=>hlStop(st.id,false));dayMarkers[st.id]=m});
   if(pts.length>1){L.polyline(pts.map(p=>[p.lat,p.lng]),{color:'#fff',weight:6,opacity:.8}).addTo(dayLayer);L.polyline(pts.map(p=>[p.lat,p.lng]),{color:getComputedStyle(document.documentElement).getPropertyValue('--deep').trim()||'#E0662F',weight:2.6,opacity:.95}).addTo(dayLayer)}
-  const all=Object.values(dayMarkers).map(m=>m.getLatLng());$('#dayFit').hidden=true;
-  if(all.length===1)dayMap.setView(all[0],15);else if(all.length)dayMap.fitBounds(L.latLngBounds(all),{padding:[30,30]});
+  const allp=Object.values(dayMarkers).map(m=>m.getLatLng()).map(p=>({lat:p.lat,lng:p.lng}));
+  const med=k=>{const v=allp.map(p=>p[k]).sort((a,b)=>a-b);return v[Math.floor(v.length/2)]};
+  let core=allp;if(allp.length>2){const m={lat:med('lat'),lng:med('lng')};const c=allp.filter(p=>km(m,p)<=8);if(c.length>=2&&c.length<allp.length)core=c}
+  dayFitState={all:allp.map(p=>[p.lat,p.lng]),core:core.map(p=>[p.lat,p.lng]),showingAll:false};
+  const fb=$('#dayFit');fb.hidden=core.length===allp.length;fb.innerHTML=`${ic('globe')}顯示全部 ${allp.length} 個點`;
+  setTimeout(()=>{dayMap.invalidateSize();if(core.length>1)dayMap.fitBounds(dayFitState.core,{padding:[46,46],maxZoom:16});else if(allp.length)dayMap.setView([allp[0].lat,allp[0].lng],15)},60);
 }
 
 /* ================= spots ================= */
@@ -2542,6 +2564,7 @@ const A={
  'act-edit':el=>{const f=findStop(el.dataset.id);if(f)actEdit(f.s)},
  'act-log':(el,e)=>{if(e&&e.target.closest('a'))return;if(e&&e.target.closest('button')&&e.target.closest('button')!==el)return;const f=findStop(el.dataset.id);if(f)logEdit(f.s,f.i)},
  'act-log-add':el=>logEdit(null,+el.dataset.i),
+ 'act-log-fab':()=>logEdit(null,S.ui.day||0),
  'act-focus':(el,e)=>{if(e.target.closest('a,button'))return;hlStop(el.dataset.id,true)},
  'stop-focus':(el,e)=>{if(e.target.closest('a,button'))return;hlStop(el.dataset.id,true)},
  'stop-add':el=>editStop(null,+el.dataset.i),
@@ -2669,6 +2692,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();closeD
 function navSpy(){const ids=['overview','flights','weather','days','spots','stay','todo','split'];const io=new IntersectionObserver(es=>{if(layout()==='tabs')return;es.forEach(en=>{if(en.isIntersecting){const id=en.target.id;$$('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+id));
   const map={overview:'overview',flights:'overview',weather:'overview',days:'days',spots:'spots',stay:'stay',todo:'todo',split:'split'};$$('#tabbar a').forEach(a=>a.classList.toggle('on',a.dataset.sec===map[id]))}})},{rootMargin:'-45% 0px -50% 0px'});ids.forEach(id=>{const el=document.getElementById(id);el&&io.observe(el)})}
 
+(()=>{const fab=document.getElementById('logFab');let vis=false;const sync=()=>{fab&&fab.classList.toggle('show',vis&&actMode())};
+  window.syncLogFab=sync;const tgt=document.getElementById('dayLeft');if(fab&&tgt&&'IntersectionObserver'in window)new IntersectionObserver(es=>{vis=es[0].isIntersecting;sync()},{rootMargin:'-80px 0px -120px 0px'}).observe(tgt)})();
 (()=>{let raf=0;const upd=()=>{raf=0;const y=scrollY,max=document.documentElement.scrollHeight-innerHeight,b=document.getElementById('scrollBtns');if(!b)return;b.classList.toggle('show',max>600&&y>300);b.classList.toggle('at-end',y>max-80)};addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(upd)},{passive:true});addEventListener('resize',upd);setTimeout(upd,500)})();
 document.addEventListener('focusin',e=>{if(e.target.matches('input,textarea,select'))document.body.classList.add('typing')});
 document.addEventListener('focusout',()=>setTimeout(()=>{const a=document.activeElement;if(!a||!a.matches('input,textarea,select'))document.body.classList.remove('typing')},120));
@@ -2719,6 +2744,7 @@ function applyTodoDrop(sid,gid,beforeId){
 }
 function applyDrop(sid,zone,beforeId){
   if(zone.startsWith('todo:'))return applyTodoDrop(sid,zone.slice(5),beforeId);
+  if(zone==='act')return applyActDrop(sid,beforeId);
   const t=T(),di=S.ui.day||0,day=t.days[di];if(!day)return;
   const st=day.stops.find(s=>s.id===sid);if(!st||sid===beforeId)return;
   let plan=plannedList(day).filter(s=>s.id!==sid),cand=day.stops.filter(s=>!isPlanned(s)&&s.id!==sid);
