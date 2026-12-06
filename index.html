@@ -878,6 +878,34 @@ body.editing .titem .who-done{grid-column:auto}
 .tlist{min-height:8px}
 .titem{-webkit-touch-callout:none}
 
+
+/* v21 trip loading veil + expense types */
+body.trip-loading main.wrap,body.trip-loading .tabbar{visibility:hidden}
+body.trip-loading::after{content:'載入旅程中…';position:fixed;inset:0;display:grid;place-items:center;font-size:15px;color:var(--muted);letter-spacing:.1em;z-index:5;pointer-events:none}
+.pick.cats button{padding:5px 13px}
+.cat-edit{font-size:12px;text-transform:none;letter-spacing:0}
+.xrow .it small .ctag{display:inline-block;border:1px solid var(--hair);border-radius:99px;padding:0 7px;margin-right:5px;font-size:11px;color:var(--ink);background:var(--paper)}
+.xgrp{display:flex;justify-content:space-between;align-items:baseline;margin:14px 0 2px;padding-bottom:4px;border-bottom:1.3px solid var(--ink);font-weight:700;font-size:13px}
+.xgrp:first-child{margin-top:0}.xgrp small{font-family:var(--f-num);font-weight:400;color:var(--muted)}
+.psum-tbl{font-size:13px}
+.psum-tbl .ph,.psum-tbl summary,.psum-tbl .pi,.psum-tbl .pt{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.2fr) minmax(0,1fr);gap:8px;align-items:center}
+.psum-tbl .ph{font-size:11.5px;color:var(--muted);padding:0 0 6px;border-bottom:1.3px solid var(--ink)}
+.psum-tbl .ph span:not(:first-child),.psum-tbl summary span:not(:first-child),.psum-tbl .pi span:not(:first-child),.psum-tbl .pt span:not(:first-child){text-align:right}
+.psum-tbl summary{list-style:none;cursor:pointer;padding:9px 0;border-bottom:1px dashed var(--hair)}
+.psum-tbl summary::-webkit-details-marker{display:none}
+.psum-tbl summary small{display:block;font-size:11px;color:var(--muted)}
+.psum-tbl summary .strong{font-weight:700}
+.psum-tbl details[open] summary{border-bottom-style:solid}
+.psum-tbl .pi{font-size:12px;color:var(--muted);padding:5px 0 5px 10px;border-bottom:1px dotted var(--hair)}
+.psum-tbl .pi small{margin-left:4px;font-size:10.5px}
+.psum-tbl .pt{padding:10px 0 0;font-weight:700;font-size:14px}
+.psum-tbl .pt span:last-child{font-size:17px}
+.psum-tbl .mono{font-family:var(--f-num)}
+.my-sum{margin:-4px 0 10px;padding:10px 12px;border:1.3px dashed var(--hair);border-radius:12px;font-size:13px;line-height:1.7}
+.my-sum b.mono{color:var(--ink)}
+.catrow{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.catrow span{display:inline-flex;align-items:center;gap:4px;border:1.3px solid var(--ink);border-radius:99px;padding:4px 6px 4px 12px;font-size:13px;background:var(--paper)}
+.catrow span button{border:0;background:none;padding:2px 4px;font-size:14px;line-height:1;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -1202,6 +1230,12 @@ const todayIso=()=>iso(new Date());
 const num=v=>typeof v==='number'&&isFinite(v);
 const hasLL=o=>o&&num(o.lat)&&num(o.lng);
 let expEdit=null;
+const EXP_CATS=['交通','住宿','餐飲','購物','景點'];
+const expCats=()=>Array.isArray(T().expCats)&&T().expCats.length?T().expCats:EXP_CATS;
+const fmtAmt=v=>{v=String(v==null?'':v).replace(/[^\d.]/g,'');const p=v.split('.');p[0]=p[0].replace(/^0+(?=\d)/,'').replace(/\B(?=(\d{3})+(?!\d))/g,',');return p.length>1?p[0]+'.'+p.slice(1).join('').slice(0,2):p[0]};
+const numAmt=v=>+String(v||'').replace(/,/g,'')||0;
+const allExp=()=>T().expenses;
+const findExp=id=>allExp().find(e=>e.id===id);
 const km=(a,b)=>{const R=6371,r=Math.PI/180,dLa=(b.lat-a.lat)*r,dLo=(b.lng-a.lng)*r;const x=Math.sin(dLa/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
 const gmap=(lat,lng)=>`https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
 const gdir=(pts,mode)=>{if(pts.length<2)return '';const f=p=>`${p.lat},${p.lng}`;let u=`https://www.google.com/maps/dir/?api=1&origin=${f(pts[0])}&destination=${f(pts[pts.length-1])}`;const mid=pts.slice(1,-1).slice(0,9);if(mid.length)u+=`&waypoints=${encodeURIComponent(mid.map(f).join('|'))}`;return u+`&travelmode=${mode||'walking'}`};
@@ -1387,7 +1421,7 @@ const FB_SDK='https://www.gstatic.com/firebasejs/10.12.2/';
 const qsTrip=new URLSearchParams(location.search).get('t');
 const CLOUD={on:!!CFG,ready:false,user:null,tripId:null,ownerUid:null,owner:true,db:null,known:{},knownMeta:null,cache:{},loaded:new Set(),metaLoaded:false,status:CFG?'connecting':'local',myTrips:null,missing:false};
 const COLS=['spots','stops','days','flights','transfers','hotels','todoGroups','todos','expenses','members'];
-const META_KEYS=['name','city','cityLocal','country','eyebrow','greeting','start','end','center','zoom','currency','climateNote','theme','avaStyle','categories','isSample','cities','resolver'];
+const META_KEYS=['name','city','cityLocal','country','eyebrow','greeting','start','end','center','zoom','currency','climateNote','theme','avaStyle','categories','isSample','cities','resolver','expCats'];
 const stable=v=>{if(Array.isArray(v))return '['+v.map(stable).join(',')+']';if(v&&typeof v==='object')return '{'+Object.keys(v).filter(k=>v[k]!==undefined).sort().map(k=>JSON.stringify(k)+':'+stable(v[k])).join(',')+'}';return JSON.stringify(v===undefined?null:v)};
 const cleanObj=o=>JSON.parse(JSON.stringify(o));
 const isOwnerUser=()=>!!(CLOUD.user&&!CLOUD.user.isAnonymous);
@@ -1437,18 +1471,20 @@ document.addEventListener('focusout',()=>setTimeout(()=>{if(!pendingSec.size)ret
 
 function subscribe(tid){
   const ref=CLOUD.db.collection('trips').doc(tid);
-  if(!S.trips[tid]){const sk=clone(window.TRIP_SEED.trips[0]);Object.assign(sk,{id:tid,name:'同步中…',isSample:false});COLS.forEach(()=>0);['spots','flights','transfers','hotels','expenses','todos'].forEach(k=>sk[k]=[]);sk.days=[];normalize(sk);S.trips[tid]=sk}
+  if(!S.trips[tid])S.trips[tid]=blankTrip(tid);
   S.activeId=tid;
   ref.onSnapshot(snap=>{
-    if(!snap.exists){if(!CLOUD.metaLoaded){CLOUD.missing=true;setSync('error');renderNotice()}return}
+    if(!snap.exists){if(!CLOUD.metaLoaded){CLOUD.missing=true;setSync('error');unveil();renderNotice()}return}
     CLOUD.missing=false;const d=snap.data();CLOUD.ownerUid=d.ownerUid;const m={};META_KEYS.forEach(k=>{if(d[k]!==undefined)m[k]=d[k]});
-    CLOUD.knownMeta=stable(cleanObj(m));Object.assign(T(),m);if(Array.isArray(d.members)&&!(CLOUD.cache.members&&Object.keys(CLOUD.cache.members).length))T().members=d.members;CLOUD.metaLoaded=true;updateOwner();fromCloud(T());checkReady();inboundRender();
+    CLOUD.knownMeta=stable(cleanObj(m));const tt=S.trips[tid],oc=JSON.stringify(tt.center),wasL=!!tt._loading;Object.assign(tt,m);delete tt._loading;unveil();if(wasL||oc!==JSON.stringify(tt.center))setTimeout(()=>{if(heroMap)heroMap.setView(T().center,T().zoom);wx=null;loadWeather(true)},0);if(Array.isArray(d.members)&&!(CLOUD.cache.members&&Object.keys(CLOUD.cache.members).length))T().members=d.members;CLOUD.metaLoaded=true;updateOwner();fromCloud(T());checkReady();inboundRender();
   },e=>{setSync('error');toast('讀取旅程失敗：'+(e.code||''))});
   COLS.forEach(col=>ref.collection(col).onSnapshot(qs=>{
     const map={},kn={};qs.docs.forEach(doc=>{const d=doc.data();d.id=doc.id;map[doc.id]=d;kn[doc.id]=stable(cleanObj(d))});
     CLOUD.cache[col]=map;CLOUD.known[col]=kn;CLOUD.loaded.add(col);fromCloud(T());checkReady();inboundRender();
   },e=>console.warn(col,e)));
 }
+function blankTrip(id){const sk=clone(window.TRIP_SEED.trips[0]);Object.assign(sk,{id,name:'載入中…',city:'',cityLocal:'',eyebrow:'',greeting:'',isSample:false,members:[],cities:[],_loading:true});['spots','flights','transfers','hotels','expenses','todos','todoGroups','stops'].forEach(k=>sk[k]=[]);sk.days=[];normalize(sk);return sk}
+function unveil(){document.body.classList.remove('trip-loading')}
 function checkReady(){if(!CLOUD.ready&&CLOUD.metaLoaded&&CLOUD.loaded.size===COLS.length){CLOUD.ready=true;setSync(navigator.onLine?'live':'offline');save()}}
 function setSync(s){CLOUD.status=s;renderSync()}
 function renderSync(){const el=$('#syncDot');if(!el)return;const L={local:['','本機模式'],draft:['muted','本機草稿（尚未上傳雲端）'],connecting:['sun','連線中…'],live:['leaf','即時共編中'],offline:['muted','離線中，連線後自動同步'],error:['pop','同步發生問題']}[CLOUD.status]||['',''];
@@ -1464,7 +1500,7 @@ async function cloudBoot(){
   updateOwner();renderSync();
   if(!CFG)return;
   try{for(const f of ['firebase-app-compat.js','firebase-auth-compat.js','firebase-firestore-compat.js'])await loadScript(FB_SDK+f)}
-  catch(e){CLOUD.on=false;setSync('local');updateOwner();toast('雲端元件載入失敗，暫時用本機模式');return}
+  catch(e){CLOUD.on=false;unveil();setSync('local');updateOwner();toast('雲端元件載入失敗，暫時用本機模式');return}
   firebase.initializeApp(CFG);const db=firebase.firestore();try{await db.enablePersistence({synchronizeTabs:true})}catch(e){}
   CLOUD.db=db;const auth=firebase.auth();auth.getRedirectResult().catch(()=>{});
   auth.onAuthStateChanged(u=>{
@@ -1829,7 +1865,7 @@ function pickMe(then){const t=T();if(!t.members.length)return toast('還沒有�
 /* ================= split ================= */
 function settle(t,mode){
   const cur=t.currency,res={};
-  const live=t.expenses.filter(e=>!e.settled);
+  const live=t.expenses.filter(e=>!e.settled&&!e.solo);
   const curs=mode==='home'?[cur.home]:[...new Set(live.map(e=>e.cur))];
   curs.forEach(c=>{const net={};t.members.forEach(m=>net[m.id]=0);
     live.forEach(e=>{if(mode!=='home'&&e.cur!==c)return;let a=+e.amount||0;if(mode==='home'&&e.cur===cur.local)a=a/(+cur.rate||1);
@@ -1846,15 +1882,45 @@ function renderSplit(){
   const ui=S.ui.exp||(S.ui.exp={cur:cur.local,payer:null,shares:null,mode:'cur'});if(!ui.payer&&myId())ui.payer=myId();
   if(!t.members.some(m=>m.id===ui.payer))ui.payer=t.members[0]&&t.members[0].id;
   if(![cur.local,cur.home].includes(ui.cur))ui.cur=cur.local;
+  const kind=ui.kind==='solo'?'solo':'split',cats=expCats();
   const shares=ui.shares&&ui.shares.length?ui.shares.filter(id=>t.members.some(m=>m.id===id)):t.members.map(m=>m.id);
   const today=todayIso(),defDate=today>=t.start&&today<=t.end?today:t.start;
-  const totals={};t.expenses.forEach(e=>totals[e.cur]=(totals[e.cur]||0)+(+e.amount||0));
-  const asc=ui.sort==='asc';const exps=t.expenses.slice().sort((a,b)=>{const r=(b.date||'').localeCompare(a.date||'')||(b.ts||0)-(a.ts||0);return asc?-r:r});
-  const stTot={};t.expenses.filter(e=>e.settled).forEach(e=>stTot[e.cur]=(stTot[e.cur]||0)+(+e.amount||0));
+  const all=allExp(),editing=expEdit?findExp(expEdit):null;
+  const sum=list=>{const o={};list.forEach(e=>o[e.cur]=(o[e.cur]||0)+(+e.amount||0));return o};
+  const fmtTot=o=>Object.entries(o).map(([c,v])=>`<b class="mono">${money(v,c)}</b>`).join(' ＋ ');
+  const toHome=o=>Object.entries(o).reduce((a,[c,v])=>a+(c===cur.local?v/(+cur.rate||1):c===cur.home?v:0),0);
+  const sortMode=ui.sort||'desc',byDate=(a,b)=>(b.date||'').localeCompare(a.date||'')||(b.ts||0)-(a.ts||0);
+  const exps=all.slice().sort((a,b)=>sortMode==='asc'?-byDate(a,b):byDate(a,b));
+  const splitTot=sum(t.expenses.filter(e=>!e.solo)),soloTot=sum(all.filter(e=>e.solo)),stTot=sum(t.expenses.filter(e=>e.settled&&!e.solo));
+  const me=myId(),mine={};if(me)all.forEach(e=>{let v=0;if(e.solo){if(e.payer===me)v=+e.amount||0}else{const sh=e.shares||[];if(sh.includes(me))v=(+e.amount||0)/sh.length}if(v)mine[e.cur]=(mine[e.cur]||0)+v});
   const st=settle(t,ui.mode==='home'?'home':'cur');
-  const settleHtml=Object.keys(st).length&&t.expenses.some(e=>!e.settled)?Object.entries(st).map(([c,{net,tx}])=>{const mx=Math.max(1,...Object.values(net).map(Math.abs));
+  const sumWho=ui.sumWho==='all'||t.members.some(m=>m.id===ui.sumWho)?ui.sumWho:(me||(t.members[0]&&t.members[0].id)||'all');
+  const shareOf=e=>{const a=+e.amount||0;if(sumWho==='all')return a;if(e.solo)return e.payer===sumWho?a:0;const sh=e.shares||[];return sh.includes(sumWho)?a/sh.length:0};
+  const twd=(v,c)=>c===cur.home?v:c===cur.local?v/(+cur.rate||1):v;
+  const groups={};all.forEach(e=>{const v=shareOf(e);if(!v)return;const k=e.cat||'';(groups[k]=groups[k]||{loc:{},home:0,items:[]});const g=groups[k];g.loc[e.cur]=(g.loc[e.cur]||0)+v;g.home+=twd(v,e.cur);g.items.push({e,v})});
+  const gOrder=[...cats.filter(c=>groups[c]),...Object.keys(groups).filter(c=>c&&!cats.includes(c)),...(groups['']?['']:[])];
+  const grand=gOrder.reduce((a,k)=>a+groups[k].home,0),gLoc={};gOrder.forEach(k=>Object.entries(groups[k].loc).forEach(([c,v])=>gLoc[c]=(gLoc[c]||0)+v));
+  const colLoc=c=>[cur.local,...Object.keys(c).filter(k=>k!==cur.local)].filter(k=>c[k]).map(k=>money(c[k],k)).join('<br>')||'—';
+  const sumHtml=`<div class="card panel psum">
+      <h3>${ic('wallet')}個人花費總結</h3>
+      <div class="pick" style="margin:-2px 0 12px">${t.members.map(m=>`<button type="button" class="${sumWho===m.id?'on':''}" data-act="sum-who" data-id="${m.id}">${avaHtml(m.animal,'sm')}${esc(m.name)}</button>`).join('')}<button type="button" class="${sumWho==='all'?'on':''}" data-act="sum-who" data-id="all">全團合計</button></div>
+      ${gOrder.length?`<div class="psum-tbl"><div class="ph"><span>類型</span><span>原幣金額</span><span>≈ ${cur.home}</span></div>
+      ${gOrder.map(k=>{const g=groups[k];return `<details><summary><span><b>${k?esc(k):'未分類'}</b><small>${g.items.length} 筆</small></span><span class="mono">${colLoc(g.loc)}</span><span class="mono strong">${money(g.home,cur.home)}</span></summary>
+        ${g.items.sort((a,b)=>(a.e.date||'').localeCompare(b.e.date||'')||(a.e.ts||0)-(b.e.ts||0)).map(({e,v})=>`<div class="pi"><span>${e.date?md(e.date):''} ${esc(e.item)}${e.solo?'':`<small>${(e.shares||[]).length}人分</small>`}</span><span class="mono">${money(v,e.cur)}</span><span class="mono">${money(twd(v,e.cur),cur.home)}</span></div>`).join('')}</details>`}).join('')}
+      <div class="pt"><span>總計</span><span class="mono">${colLoc(gLoc)}</span><span class="mono">${money(grand,cur.home)}</span></div></div>
+      <div class="hint" style="margin-top:8px">${sumWho==='all'?'全部旅伴的花費加總。':'分帳的項目按分攤人數平均，個人支出全額計入。'}${cur.local}以 1 ${cur.home} = ${cur.rate} ${cur.local} 換算。點類型可展開明細。</div>`:'<div class="hint">還沒有可以統計的支出。</div>'}
+    </div>`;
+  const hasLive=t.expenses.some(e=>!e.settled&&!e.solo);
+  const settleHtml=Object.keys(st).length&&hasLive?Object.entries(st).map(([c,{net,tx}])=>{const mx=Math.max(1,...Object.values(net).map(Math.abs));
     return `<div style="margin-bottom:14px"><div class="flabel" style="margin-bottom:8px">${c} 結算 · 正數應收／負數應付</div><div class="bal">${t.members.map(m=>{const v=net[m.id]||0,w=Math.abs(v)/mx*50;return `<div class="bal-row"><span class="nm">${esc(m.name)}</span><span class="bar"><i style="${v>=0?`left:50%;width:${w}%;background:var(--leaf)`:`right:50%;width:${w}%;background:var(--pop)`}"></i></span><span class="v ${v>0.5?'pos':v<-0.5?'neg':''}">${v>=0?'+':''}${money(v,c)}</span></div>`}).join('')}</div>
-      <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px">${tx.length?tx.map(x=>`<div class="xfer">${avaHtml(memA(x.from),'sm')}<b>${esc(mem(x.from))}</b>${ic('arrow')}${avaHtml(memA(x.to),'sm')}<b>${esc(mem(x.to))}</b><span class="am">${money(x.v,c)}</span></div>`).join(''):'<div class="hint">已經結清，不用轉帳 ✓</div>'}</div></div>`}).join(''):'<div class="hint">新增第一筆支出後，這裡會自動算出誰該付誰。</div>';
+      <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px">${tx.length?tx.map(x=>`<div class="xfer">${avaHtml(memA(x.from),'sm')}<b>${esc(mem(x.from))}</b>${ic('arrow')}${avaHtml(memA(x.to),'sm')}<b>${esc(mem(x.to))}</b><span class="am">${money(x.v,c)}</span></div>`).join(''):'<div class="hint">已經結清，不用轉帳 ✓</div>'}</div></div>`}).join(''):'<div class="hint">新增第一筆分帳支出後，這裡會自動算出誰該付誰。</div>';
+  const row=e=>{const who=e.solo?`${esc(mem(e.payer))} 個人`:`${esc(mem(e.payer))} 先付 · ${(e.shares||[]).length} 人分${e.settled?' · <span class="settled-tag">已結清</span>':''}`;
+    return `<div class="xrow${expEdit===e.id?' editing':''}${e.settled?' settled':''}" data-act="exp-sheet" data-id="${e.id}" role="button" tabindex="0"><div class="dt">${e.date?md(e.date):''}<br>${e.date?'週'+wk(e.date):''}</div><div class="it"><b>${esc(e.item)}</b><small>${e.cat&&sortMode!=='cat'?`<span class="ctag">${esc(e.cat)}</span>`:''}${who}</small></div><div class="am">${money(+e.amount,e.cur)}</div><span class="x-more">${ic('chev')}</span></div>`};
+  let listHtml;
+  if(!exps.length)listHtml='<div class="hint">還沒有支出紀錄。</div>';
+  else if(sortMode==='cat'){const order=[...cats,...new Set(exps.map(e=>e.cat||'').filter(c=>c&&!cats.includes(c))),''];
+    listHtml=order.map(c=>{const g=exps.filter(e=>(e.cat||'')===c);if(!g.length)return '';return `<div class="xgrp"><span>${c?esc(c):'未分類'}</span><small>${g.length} 筆 · ${Object.entries(sum(g)).map(([k,v])=>money(v,k)).join(' ＋ ')}</small></div>${g.map(row).join('')}`}).join('')}
+  else listHtml=exps.map(row).join('');
   $('#splitBody').innerHTML=`
   <div style="display:flex;flex-direction:column;gap:16px">
     <form class="card panel" id="expForm">
@@ -1862,11 +1928,15 @@ function renderSplit(){
       <div class="fgrid">
         <div class="field"><label>日期</label><input class="inp" type="date" name="date" value="${defDate}"></div>
         <div class="field"><label>幣別</label><div class="seg" style="align-self:flex-start">${[cur.local,cur.home].map(c=>`<button type="button" class="${ui.cur===c?'on':''}" data-act="exp-cur" data-c="${c}">${c} ${c===cur.local?cur.localSymbol:cur.homeSymbol}</button>`).join('')}</div></div>
+        <div class="field full"><label style="display:flex;justify-content:space-between">類型 ${CLOUD.owner?'<a href="#" class="cat-edit" data-act="exp-cats">編輯類型</a>':''}</label><div class="pick cats">${cats.map(c=>`<button type="button" class="${ui.cat===c?'on':''}" data-act="exp-cat" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div></div>
         <div class="field full"><label>項目</label><input class="inp" name="item" placeholder="例如：Grab 機場、Bún chả 午餐" maxlength="60" required></div>
-        <div class="field full"><label>金額（${ui.cur}）</label><input class="inp mono" name="amount" type="number" inputmode="decimal" step="any" min="0" placeholder="0" required></div>
+        <div class="field full"><label>金額（${ui.cur}）</label><input class="inp mono" name="amount" type="text" inputmode="decimal" autocomplete="off" placeholder="0" required></div>
+        <div class="field full"><label>這筆是</label><div class="seg" style="align-self:flex-start"><button type="button" class="${kind==='split'?'on':''}" data-act="exp-kind" data-k="split">大家分帳</button><button type="button" class="${kind==='solo'?'on':''}" data-act="exp-kind" data-k="solo">個人支出</button></div></div>
+        ${kind==='split'?`
         <div class="field full"><label>誰先付</label><div class="pick">${t.members.map(m=>`<button type="button" class="${ui.payer===m.id?'on':''}" data-act="exp-payer" data-id="${m.id}">${avaHtml(m.animal,'sm')}${esc(m.name)}</button>`).join('')}</div></div>
-        <label class="field full settle-chk"><input type="checkbox" name="settled"${expEdit&&(t.expenses.find(e=>e.id===expEdit)||{}).settled?' checked':''}><span><b>已另外結清</b></span></label>
-        <div class="field full"><label style="display:flex;justify-content:space-between">分給誰 <a href="#" data-act="exp-all" style="text-transform:none;letter-spacing:0">全選</a></label><div class="pick">${t.members.map(m=>`<button type="button" class="${shares.includes(m.id)?'on':''}" data-act="exp-share" data-id="${m.id}">${avaHtml(m.animal,'sm')}${esc(m.name)}</button>`).join('')}</div></div>
+        <label class="field full settle-chk"><input type="checkbox" name="settled"${editing&&editing.settled?' checked':''}><span><b>已另外結清</b></span></label>
+        <div class="field full"><label style="display:flex;justify-content:space-between">分給誰 <a href="#" data-act="exp-all" style="text-transform:none;letter-spacing:0">全選</a></label><div class="pick">${t.members.map(m=>`<button type="button" class="${shares.includes(m.id)?'on':''}" data-act="exp-share" data-id="${m.id}">${avaHtml(m.animal,'sm')}${esc(m.name)}</button>`).join('')}</div></div>`:`
+        <div class="field full"><label>這是誰的花費</label><div class="pick">${t.members.map(m=>`<button type="button" class="${ui.payer===m.id?'on':''}" data-act="exp-payer" data-id="${m.id}">${avaHtml(m.animal,'sm')}${esc(m.name)}</button>`).join('')}</div></div>`}
       </div>
       ${expEdit?`<div style="display:flex;gap:8px;margin-top:14px"><button class="btn exp-submit" type="button" data-act="exp-cancel" style="flex:1;justify-content:center">取消</button><button class="btn mango exp-submit" type="submit" style="flex:2;justify-content:center">${ic('check')}儲存修改</button></div>`:`<button class="btn mango exp-submit" style="margin-top:14px;width:100%;justify-content:center" type="submit">${ic('plus')}記一筆</button>`}
     </form>
@@ -1882,21 +1952,24 @@ function renderSplit(){
       <h3>${ic('wallet')}結算總覽<span class="r"><span class="seg"><button class="${ui.mode!=='home'?'on':''}" data-act="split-mode" data-m="cur">分幣別</button><button class="${ui.mode==='home'?'on':''}" data-act="split-mode" data-m="home">全換成 ${cur.home}</button></span></span></h3>
       ${settleHtml}
     </div>
+    ${sumHtml}
     <div class="card panel">
-      <h3>${ic('file')}支出明細 <span class="r"><span class="seg"><button class="${asc?'':'on'}" data-act="exp-sort" data-s="desc">新→舊</button><button class="${asc?'on':''}" data-act="exp-sort" data-s="asc">舊→新</button></span></span></h3>
-      ${Object.keys(totals).length?`<div class="hint" style="margin:-4px 0 8px">合計 ${Object.entries(totals).map(([c,v])=>`<b class="mono" style="color:var(--ink)">${money(v,c)}</b>`).join(' ＋ ')}${Object.keys(stTot).length?`<br>其中已結清 ${Object.entries(stTot).map(([c,v])=>money(v,c)).join(' ＋ ')}`:''}</div>`:''}
-      <div class="xlist">${exps.length?exps.map(e=>`<div class="xrow${expEdit===e.id?' editing':''}${e.settled?' settled':''}" data-act="exp-sheet" data-id="${e.id}" role="button" tabindex="0"><div class="dt">${e.date?md(e.date):''}<br>${e.date?'週'+wk(e.date):''}</div><div class="it"><b>${esc(e.item)}</b><small>${esc(mem(e.payer))} 先付 · ${(e.shares||[]).length} 人分${e.settled?' · <span class="settled-tag">已結清</span>':''}</small></div><div class="am">${money(+e.amount,e.cur)}</div><span class="x-more">${ic('chev')}</span></div>`).join(''):'<div class="hint">還沒有支出紀錄。</div>'}</div>
+      <h3>${ic('file')}支出明細 <span class="r"><span class="seg"><button class="${sortMode==='desc'?'on':''}" data-act="exp-sort" data-s="desc">新→舊</button><button class="${sortMode==='asc'?'on':''}" data-act="exp-sort" data-s="asc">舊→新</button><button class="${sortMode==='cat'?'on':''}" data-act="exp-sort" data-s="cat">類型</button></span></span></h3>
+      ${all.length?`<div class="hint" style="margin:-4px 0 8px;line-height:1.7">${Object.keys(splitTot).length?`大家分帳 ${fmtTot(splitTot)}${Object.keys(stTot).length?`（其中已結清 ${Object.entries(stTot).map(([c,v])=>money(v,c)).join(' ＋ ')}）`:''}`:''}${Object.keys(soloTot).length?`${Object.keys(splitTot).length?'<br>':''}個人支出 ${fmtTot(soloTot)}`:''}</div>`:''}
+      <div class="xlist">${listHtml}</div>
       <div class="ledger-tools"><button class="btn sm ghost" data-act="ledger-copy">${ic('copy')}備份帳目</button><button class="btn sm ghost" data-act="ledger-import">${ic('upload')}還原備份</button></div>
     </div>
   </div>`;
   const conv=()=>{const r=+$('#rateIn').value||1,v=+$('#convIn').value;S.ui.conv=$('#convIn').value;$('#convOut').textContent=v?money(v/r,cur.home):'—'};
   $('#rateIn').onchange=()=>{const r=+$('#rateIn').value;if(r>0){T().currency.rate=r;save();renderSplit()}};$('#rateIn').oninput=conv;$('#convIn').oninput=conv;conv();
-  $('#expForm').onsubmit=e=>{e.preventDefault();const fd=new FormData(e.target),amt=+fd.get('amount');
+  const ai=$('#expForm').amount;ai.addEventListener('input',()=>{const s=ai.value,c=ai.selectionStart==null?s.length:ai.selectionStart,d=s.slice(0,c).replace(/[^\d.]/g,'').length,f=fmtAmt(s);if(f===s)return;ai.value=f;let k=0,p=0;while(p<f.length&&k<d){if(/[\d.]/.test(f[p]))k++;p++}try{ai.setSelectionRange(p,p)}catch(e){}});
+  $('#expForm').onsubmit=e=>{e.preventDefault();const fd=new FormData(e.target),amt=numAmt(fd.get('amount'));
     if(!(amt>0))return toast('請輸入金額');if(!ui.payer)return toast('請先在後台新增旅伴');
-    const rec={settled:!!fd.get('settled'),date:fd.get('date'),cur:ui.cur,item:String(fd.get('item')).trim(),amount:amt,payer:ui.payer,shares:shares.slice()};
-    if(expEdit){const x=T().expenses.find(e=>e.id===expEdit);expEdit=null;ui.shares=null;if(x){Object.assign(x,rec);save();renderSplit();return toast('已更新')}}
-    T().expenses.push({id:uid('e'),ts:Date.now(),...rec});
-    save();renderSplit();toast('已記下一筆')};
+    const solo=kind==='solo';
+    const rec={date:fd.get('date'),cur:ui.cur,item:String(fd.get('item')).trim(),amount:amt,cat:ui.cat||'',payer:ui.payer,shares:solo?[ui.payer]:shares.slice(),settled:!solo&&!!fd.get('settled'),solo};
+    const old=expEdit?findExp(expEdit):null,id=old?old.id:uid('e'),full={id,ts:old&&old.ts||Date.now(),...rec};
+    {const x=T().expenses.find(x=>x.id===id);if(x)Object.assign(x,full);else T().expenses.push(full)}
+    expEdit=null;ui.shares=null;ui.cat='';save();renderSplit();toast(old?'已更新':'已記下一筆')};
 }
 
 /* ================= 我是誰 ================= */
@@ -2375,16 +2448,23 @@ const A={
  'exp-payer':el=>{S.ui.exp.payer=el.dataset.id;keepExpForm(()=>renderSplit())},
  'exp-share':el=>{const t=T(),ui=S.ui.exp;let sh=ui.shares&&ui.shares.length?ui.shares.slice():t.members.map(m=>m.id);const id=el.dataset.id;sh=sh.includes(id)?sh.filter(x=>x!==id):[...sh,id];if(!sh.length)return toast('至少要有一個人分攤');ui.shares=sh;keepExpForm(()=>renderSplit())},
  'exp-all':(el,e)=>{e.preventDefault();S.ui.exp.shares=null;keepExpForm(()=>renderSplit())},
- 'exp-edit':el=>{const t=T(),x=t.expenses.find(e=>e.id===el.dataset.id);if(!x)return;closeModal();expEdit=x.id;const ui=S.ui.exp;ui.cur=x.cur;ui.payer=x.payer;ui.shares=(x.shares||[]).slice();renderSplit();const f=$('#expForm');f.item.value=x.item||'';f.amount.value=x.amount;if(x.date)f.date.value=x.date;f.scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>f.amount.focus({preventScroll:true}),400)},
+ 'exp-edit':el=>{const x=findExp(el.dataset.id);if(!x)return;closeModal();expEdit=x.id;const ui=S.ui.exp;ui.cur=x.cur;ui.payer=x.payer;ui.kind=x.solo?'solo':'split';ui.cat=x.cat||'';ui.shares=(x.shares||[]).slice();renderSplit();const f=$('#expForm');f.item.value=x.item||'';f.amount.value=fmtAmt(x.amount);if(x.date)f.date.value=x.date;f.scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>f.amount.focus({preventScroll:true}),400)},
+ 'exp-kind':el=>{const ui=S.ui.exp;ui.kind=el.dataset.k;if(ui.kind==='solo'&&myId())ui.payer=myId();keepExpForm(()=>renderSplit())},
+ 'exp-cat':el=>{const ui=S.ui.exp,c=el.dataset.c;ui.cat=ui.cat===c?'':c;keepExpForm(()=>renderSplit())},
+ 'exp-cats':(el,e)=>{e&&e.preventDefault&&e.preventDefault();expCatsDialog()},
+ 'sum-who':el=>{S.ui.exp.sumWho=el.dataset.id;keepExpForm(()=>renderSplit())},
  'exp-sort':el=>{S.ui.exp.sort=el.dataset.s;keepExpForm(()=>renderSplit())},
- 'exp-sheet':el=>{const t=T(),x=t.expenses.find(e=>e.id===el.dataset.id);if(!x)return;const nm=id=>(t.members.find(m=>m.id===id)||{name:'(已移除)'}).name;
+ 'exp-sheet':el=>{const t=T(),x=findExp(el.dataset.id);if(!x)return;const nm=id=>(t.members.find(m=>m.id===id)||{name:'(已移除)'}).name;
    openModal(`<div class="m-head"><h3>${esc(x.item||'支出')}</h3><button class="ibtn plain" data-act="close-modal">${ic('x')}</button></div>
    <div class="m-body" style="display:block"><div class="xsheet"><div class="am mono">${money(+x.amount,x.cur)}</div>${x.settled?'<span class="settled-tag">已結清・不列入結算</span>':''}
-   <dl><dt>日期</dt><dd>${x.date?x.date.replace(/-/g,'/')+'（週'+wk(x.date)+'）':'—'}</dd><dt>誰先付</dt><dd>${esc(nm(x.payer))}</dd><dt>分給</dt><dd>${(x.shares||[]).map(id=>esc(nm(id))).join('、')||'—'}（每人 ${money((+x.amount||0)/Math.max(1,(x.shares||[]).length),x.cur)}）</dd></dl></div></div>
-   <div class="m-foot xsheet-foot"><button class="btn danger" data-act="exp-del" data-id="${x.id}">${ic('trash')}刪除</button><button class="btn" data-act="exp-settle" data-id="${x.id}">${ic('check')}${x.settled?'取消已結清':'標記已結清'}</button><button class="btn solid" data-act="exp-edit" data-id="${x.id}">${ic('pencil')}編輯</button></div>`)},
+   <dl><dt>日期</dt><dd>${x.date?x.date.replace(/-/g,'/')+'（週'+wk(x.date)+'）':'—'}</dd><dt>類型</dt><dd>${x.cat?esc(x.cat):'未分類'}</dd>${x.solo?`<dt>個人支出</dt><dd>${esc(nm(x.payer))}（不列入分帳）</dd>`:`<dt>誰先付</dt><dd>${esc(nm(x.payer))}</dd><dt>分給</dt><dd>${(x.shares||[]).map(id=>esc(nm(id))).join('、')||'—'}（每人 ${money((+x.amount||0)/Math.max(1,(x.shares||[]).length),x.cur)}）</dd>`}</dl></div></div>
+   <div class="m-foot xsheet-foot"><button class="btn danger" data-act="exp-del" data-id="${x.id}">${ic('trash')}刪除</button>${x.solo?'':`<button class="btn" data-act="exp-settle" data-id="${x.id}">${ic('check')}${x.settled?'取消已結清':'標記已結清'}</button>`}<button class="btn solid" data-act="exp-edit" data-id="${x.id}">${ic('pencil')}編輯</button></div>`)},
  'exp-settle':el=>{const x=T().expenses.find(e=>e.id===el.dataset.id);if(!x)return;x.settled=!x.settled;closeModal();save();renderSplit();toast(x.settled?'已標記結清，不列入結算':'已改回列入結算')},
- 'exp-cancel':()=>{expEdit=null;S.ui.exp.shares=null;renderSplit()},
- 'exp-del':el=>{const t=T(),x=t.expenses.find(e=>e.id===el.dataset.id);confirmBox(`刪除「${esc(x.item)}」${money(+x.amount,x.cur)}？`,()=>{t.expenses=t.expenses.filter(e=>e.id!==x.id);if(expEdit===x.id)expEdit=null;save();renderSplit()},'刪除')},
+ 'exp-cancel':()=>{expEdit=null;const ui=S.ui.exp;ui.shares=null;renderSplit()},
+ 'expcat-del':el=>{const t=T();t.expCats=expCats().filter(c=>c!==el.dataset.c);save();expCatsDialog();renderSplit()},
+ 'expcat-add':()=>{const i=$('#expCatIn'),v=(i&&i.value||'').trim();if(!v)return;const t=T(),l=expCats().slice();if(l.includes(v))return toast('已經有這個類型');l.push(v);t.expCats=l;save();expCatsDialog();renderSplit()},
+ 'expcat-reset':()=>{T().expCats=EXP_CATS.slice();save();expCatsDialog();renderSplit()},
+ 'exp-del':el=>{const t=T(),x=findExp(el.dataset.id);if(!x)return;confirmBox(`刪除「${esc(x.item)}」${money(+x.amount,x.cur)}？`,()=>{t.expenses=t.expenses.filter(e=>e.id!==x.id);if(expEdit===x.id)expEdit=null;save();renderSplit()},'刪除')},
  'split-mode':el=>{S.ui.exp.mode=el.dataset.m;keepExpForm(()=>renderSplit())},
  'ledger-copy':()=>{const t=T();const o={trip:t.id,members:t.members,expenses:t.expenses};copyText(JSON.stringify(o));download(`${t.name}-分帳.json`,JSON.stringify(o,null,1))},
  'ledger-import':()=>importDialog(o=>{const t=T(),list=Array.isArray(o)?o:o.expenses;if(!Array.isArray(list))return toast('找不到分帳資料');
@@ -2418,7 +2498,12 @@ const A={
  'fl-collapse':()=>{S.ui.flCol=!S.ui.flCol;save();renderFlights()},
  'reset-all':()=>confirmBox('清除這台裝置上所有旅程資料，回到網頁內建的版本？（分帳與勾選都會消失）',()=>{try{localStorage.removeItem(KEY)}catch(e){}location.reload()},'清除'),
 };
-function keepExpForm(fn){const f=$('#expForm');const keep=f?{item:f.item.value,amount:f.amount.value,date:f.date.value,settled:f.settled&&f.settled.checked}:null;fn();const g=$('#expForm');if(keep&&g){g.item.value=keep.item;g.amount.value=keep.amount;g.date.value=keep.date;if(g.settled)g.settled.checked=keep.settled}save()}
+function keepExpForm(fn){const f=$('#expForm');const keep=f?{item:f.item.value,amount:f.amount.value,date:f.date.value,settled:f.settled&&f.settled.checked}:null;fn();const g=$('#expForm');if(keep&&g){g.item.value=keep.item;g.amount.value=keep.amount;g.date.value=keep.date;if(g.settled)g.settled.checked=keep.settled;}save()}
+function expCatsDialog(){const l=expCats();openModal(`<div class="m-head"><h3>支出類型</h3><button class="ibtn plain" data-act="close-modal">${ic('x')}</button></div>
+  <div class="m-body" style="display:block"><div class="catrow">${l.map(c=>`<span>${esc(c)}<button type="button" data-act="expcat-del" data-c="${esc(c)}" aria-label="刪除">×</button></span>`).join('')||'<span class="hint">沒有類型</span>'}</div>
+  <div style="display:flex;gap:8px"><input class="inp" id="expCatIn" placeholder="新增類型，例如：按摩" maxlength="12" style="flex:1"><button class="btn solid" data-act="expcat-add">${ic('plus')}新增</button></div>
+  <div class="hint" style="margin-top:10px">刪掉類型不會影響已記的帳。<a href="#" data-act="expcat-reset">恢復預設</a></div></div>`);
+  const i=$('#expCatIn');if(i)i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();A['expcat-add']()}}}
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;const fn=A[el.dataset.act];if(fn){if(el.tagName==='A'&&el.getAttribute('href')==='#')e.preventDefault();fn(el,e)}});
 $('#ovl').addEventListener('click',e=>{if(e.target.id==='ovl')closeModal()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();closeDrawer()}});
@@ -2513,7 +2598,7 @@ function applyDrop(sid,zone,beforeId){
 })();
 
 /* boot */
-load();if(CFG&&qsTrip&&S.trips[qsTrip])S.activeId=qsTrip;applyMapState();renderAll();applyLayout();loadWeather();navSpy();cloudBoot();
+load();if(CFG&&qsTrip){if(!S.trips[qsTrip])S.trips[qsTrip]=blankTrip(qsTrip);S.activeId=qsTrip;if(S.trips[qsTrip]._loading){document.body.classList.add('trip-loading');setTimeout(unveil,12000)}}applyMapState();renderAll();applyLayout();loadWeather();navSpy();cloudBoot();
 window.addEventListener('resize',()=>{heroMap&&heroMap.invalidateSize();dayMap&&dayMap.invalidateSize()});
 })();
 
