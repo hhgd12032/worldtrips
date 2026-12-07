@@ -985,6 +985,7 @@ html.gf-lock,html.gf-lock body{overflow:hidden}
 .xlist .xrow.solo{background:color-mix(in srgb,var(--solo,var(--sun)) 32%,transparent)}
 .xlist .xrow.solo .it small{color:var(--ink2)}
 .xlist .xgrp+.xrow{border-top:0}
+.x-filter{display:flex;justify-content:flex-end;margin:0 0 8px}
 .solo-key{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:4px;vertical-align:-1px;background:color-mix(in srgb,var(--solo,var(--sun)) 60%,transparent)}
 .solo-keys{display:inline-flex;flex-wrap:wrap;gap:4px 10px;margin-left:10px}
 .wxchip{display:inline-flex;align-items:center;gap:5px;margin:4px 0 2px;padding:3px 10px 3px 6px;border:1.3px solid var(--hair);border-radius:99px;font-size:12.5px;background:var(--paper);color:var(--ink2)}
@@ -2274,7 +2275,8 @@ function renderSplit(){
   const fmtTot=o=>Object.entries(o).map(([c,v])=>`<b class="mono">${money(v,c)}</b>`).join(' ＋ ');
   const toHome=o=>Object.entries(o).reduce((a,[c,v])=>a+(c===cur.local?v/(+cur.rate||1):c===cur.home?v:0),0);
   const sortMode=ui.sort||'desc',byDate=(a,b)=>(b.date||'').localeCompare(a.date||'')||(b.ts||0)-(a.ts||0);
-  const exps=all.slice().sort((a,b)=>sortMode==='asc'?-byDate(a,b):byDate(a,b));
+  const hideSolo=!!ui.hideSolo,soloN=all.filter(isSolo).length;
+  const exps=all.filter(e=>!(hideSolo&&isSolo(e))).slice().sort((a,b)=>sortMode==='asc'?-byDate(a,b):byDate(a,b));
   const splitTot=sum(t.expenses.filter(e=>!isSolo(e))),soloTot=sum(all.filter(isSolo)),stTot=sum(t.expenses.filter(e=>e.settled&&!isSolo(e)));
   const me=myId();
   const st=settle(t,ui.mode==='home'?'home':'cur');
@@ -2338,6 +2340,7 @@ function renderSplit(){
     <div class="card panel fold${fold.list?' shut':''}">
       <h3 data-act="exp-fold" data-k="list" class="fold-h">${ic('file')}支出明細<span class="r"><span class="fold-sum">${all.length} 筆</span><span class="seg"><button class="${sortMode==='desc'?'on':''}" data-act="exp-sort" data-s="desc">新→舊</button><button class="${sortMode==='asc'?'on':''}" data-act="exp-sort" data-s="asc">舊→新</button><button class="${sortMode==='cat'?'on':''}" data-act="exp-sort" data-s="cat">類型</button></span>${ic('chev')}</span></h3><div class="fold-b">
       ${all.length?`<div class="hint" style="margin:-4px 0 8px;line-height:1.7">${Object.keys(splitTot).length?`大家分帳 ${fmtTot(splitTot)}${Object.keys(stTot).length?`（其中已結清 ${Object.entries(stTot).map(([c,v])=>money(v,c)).join(' ＋ ')}）`:''}`:''}${Object.keys(soloTot).length?`${Object.keys(splitTot).length?'<br>':''}個人支出 ${fmtTot(soloTot)}<span class="solo-keys">${[...new Set(all.filter(isSolo).map(e=>e.payer))].map(id=>`<span><span class="solo-key" style="--solo:${soloColor(id)}"></span>${esc(mem(id))}</span>`).join('')}</span>`:''}</div>`:''}
+      ${soloN?`<div class="x-filter"><button class="hchip ${hideSolo?'on':''}" data-act="exp-hide-solo">${ic('eye')}${hideSolo?`顯示個人支出（${soloN}）`:'隱藏個人支出'}</button></div>`:''}
       <div class="xlist">${listHtml}</div>
       <div class="ledger-tools"><button class="btn sm ghost" data-act="exp-xlsx">${ic('file')}下載 Excel</button><button class="btn sm ghost" data-act="ledger-copy">${ic('copy')}備份帳目</button><button class="btn sm ghost" data-act="ledger-import">${ic('upload')}還原備份</button></div>
     </div></div>
@@ -2847,6 +2850,7 @@ const A={
  'exp-cat':el=>{const ui=S.ui.exp,c=el.dataset.c;ui.cat=ui.cat===c?'':c;keepExpForm(()=>renderSplit())},
  'exp-cats':(el,e)=>{e&&e.preventDefault&&e.preventDefault();expCatsDialog()},
  'sum-who':el=>{S.ui.exp.sumWho=el.dataset.id;keepExpForm(()=>renderSplit())},
+ 'exp-hide-solo':()=>{const ui=S.ui.exp;ui.hideSolo=!ui.hideSolo;keepExpForm(()=>renderSplit())},
  'exp-sort':el=>{S.ui.exp.sort=el.dataset.s;keepExpForm(()=>renderSplit())},
  'exp-sheet':el=>{const t=T(),x=findExp(el.dataset.id);if(!x)return;const nm=id=>(t.members.find(m=>m.id===id)||{name:'(已移除)'}).name;
    openModal(`<div class="m-head"><h3>${esc(x.item||'支出')}</h3><button class="ibtn plain" data-act="close-modal">${ic('x')}</button></div>
