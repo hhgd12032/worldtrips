@@ -903,17 +903,55 @@ body.trip-loading::after{content:'載入旅程中…';position:fixed;inset:0;dis
 .fold.shut .fold-h .seg{display:none}
 .sheet-cats{gap:5px}.sheet-cats button{padding:3px 10px;font-size:12.5px}
 .pa-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.ftabs{display:flex;align-items:flex-end;gap:4px;position:relative;z-index:1}
+.ftab{font:inherit;font-weight:700;font-size:15px;padding:9px 20px 10px;border:1.5px solid var(--ink);border-bottom:none;border-radius:14px 14px 0 0;background:color-mix(in srgb,var(--ink) 7%,var(--bg));color:var(--muted);margin-bottom:-1.5px;cursor:pointer}
+.ftab.on{background:var(--paper);color:var(--ink);padding-bottom:11.5px}
+.vicons{margin-left:auto;display:flex;gap:6px;padding-bottom:7px}
+.vico{width:36px;height:36px;border-radius:11px;border:1.5px solid color-mix(in srgb,var(--ink) 25%,transparent);background:var(--paper);color:var(--muted);display:grid;place-items:center;cursor:pointer;padding:0}
+.vico .i{width:18px;height:18px}.vico.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.day-panel{border:1.5px solid var(--ink);border-radius:0 18px 18px 18px;background:var(--paper);padding:16px}
+.day-panel .day-tabs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;margin:0 0 4px;scrollbar-width:none}
+.day-panel .day-tabs::-webkit-scrollbar{display:none}
+.day-panel .day-tabs{scroll-behavior:smooth}
+.day-panel .day-tabs.fade-r{-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}
+.day-panel .day-tabs.fade-l{-webkit-mask-image:linear-gradient(90deg,transparent,#000 15%);mask-image:linear-gradient(90deg,transparent,#000 15%)}
+.day-panel .day-tabs.fade-l.fade-r{-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.dpill{flex:1 0 54px;max-width:84px;height:58px;border-radius:14px;border:1.5px solid color-mix(in srgb,var(--ink) 22%,transparent);background:var(--paper);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer;font:inherit;color:var(--muted);padding:0}
+.dpill .w{font-size:12px}.dpill .dd{font-family:var(--f-num);font-size:15px;font-weight:700;color:var(--ink)}
+.dpill.on{background:var(--ink);border-color:var(--ink);color:color-mix(in srgb,var(--bg) 75%,transparent)}.dpill.on .dd{color:var(--bg)}
+.dpill.today{box-shadow:0 0 0 3px var(--sun)}
+.day-panel .dtab.add{min-width:70px;height:58px;border-radius:14px}
+.dh{margin:14px 0 14px}
+.dh-top{display:flex;align-items:center;gap:12px}
+.dh-n{font-family:var(--f-num);font-weight:900;font-size:40px;line-height:1;color:var(--pop)}
+.dh-t{flex:1;min-width:0}.dh-t h3{margin:0;font-family:var(--f-display);font-size:21px;line-height:1.25;font-weight:400}
+.dh-t small{display:block;color:var(--muted);font-size:12.5px;margin-top:3px}
+.dh-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.dh-chips .wxchip{margin:0;height:32px;padding:0 12px 0 8px}
+.hchip{display:inline-flex;align-items:center;gap:5px;height:32px;padding:0 12px;border-radius:99px;border:1.3px solid var(--hair);background:var(--paper);color:var(--ink2);font:inherit;font-size:13px;cursor:pointer;text-decoration:none}
+.hchip .i{width:16px;height:16px}
+.hchip.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.hchip.y{background:var(--sun);border-color:var(--ink);color:var(--ink);font-weight:700}
+.narrow-only{display:none}
+.day-map-wrap .map-bar{display:none!important}
+#dayHead[hidden]{display:none}
+@media (max-width:1020px){.narrow-only{display:inline-flex}.day-panel{padding:12px;border-radius:0 16px 16px 16px}.dh-n{font-size:34px}.dh-t h3{font-size:19px}.dpill{flex-basis:48px}}
 #dayGridWrap[hidden],#dayTabs[hidden],#dayTable[hidden]{display:none!important}
-.grid-tools{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
-.grid-wrap{overflow:auto;max-height:78vh;border:1.5px solid var(--ink);border-radius:var(--r-md);background:var(--paper)}
+.grid-tools{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.grid-wrap{overflow:auto;max-height:min(62vh,640px);max-height:min(62dvh,640px);border:1.5px solid var(--ink);border-radius:var(--r-md);background:var(--paper);overscroll-behavior:none;-webkit-overflow-scrolling:touch}
+.grid-full{position:fixed;inset:0;z-index:2000;background:var(--bg);display:flex;flex-direction:column;padding:calc(10px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom))}
+.grid-full .gf-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 4px 10px;font-size:15px}
+.grid-full .gf-r{display:inline-flex;gap:8px;align-items:center}
+.grid-full .grid-wrap{flex:1;max-height:none}
+html.gf-lock,html.gf-lock body{overflow:hidden}
 .dgrid{border-collapse:separate;border-spacing:0;font-size:13px;min-width:100%}
 .dgrid th,.dgrid td{border-right:1px solid var(--hair);border-bottom:1px solid var(--hair);padding:7px 9px;vertical-align:top;text-align:left}
 .dgrid thead th,.dgrid thead td{text-align:center;vertical-align:middle;position:sticky;z-index:2;background:var(--paper)}
-.dgrid tr.g-date th{top:0;height:44px;font-family:var(--f-num);font-size:15px;font-weight:700;background:color-mix(in srgb,var(--sun) 45%,var(--paper))}
+.dgrid tr.g-date th{height:44px;font-family:var(--f-num);font-size:15px;font-weight:700;background:color-mix(in srgb,var(--sun) 45%,var(--paper))}
 .dgrid tr.g-date th small{display:block;font-family:var(--f-body);font-size:11px;font-weight:400;color:var(--ink2)}
 .dgrid tr.g-date th.today{background:var(--sun)}
-.dgrid tr.g-theme>*{top:44px;height:36px;background:color-mix(in srgb,var(--sun) 18%,var(--paper));font-weight:600}
-.dgrid tr.g-stay>*{top:80px;height:34px;background:color-mix(in srgb,#9FD3F0 35%,var(--paper));font-size:12.5px}
+.dgrid tr.g-theme>*{height:36px;background:color-mix(in srgb,var(--sun) 18%,var(--paper));font-weight:600}
+.dgrid tr.g-stay>*{height:34px;background:color-mix(in srgb,#9FD3F0 35%,var(--paper));font-size:12.5px}
 .dgrid tr.g-stay td,.dgrid tr.g-theme td{border-bottom:1.5px solid var(--ink)}
 .dgrid th:first-child{position:sticky;left:0;z-index:3;background:var(--paper);min-width:58px;width:58px;text-align:center;font-family:var(--f-num);font-weight:700;color:var(--ink2);font-size:12.5px}
 .dgrid thead th:first-child{z-index:4}
@@ -1032,14 +1070,17 @@ input[type=date],input[type=time]{cursor:pointer}
       <div><span class="eyebrow">03 · Itinerary</span><h2>每日時間軸</h2></div>
     </div>
     <div class="view-bar" id="dayViewBar"></div>
+    <div class="day-panel">
     <div class="day-tabs" id="dayTabs"></div>
     <div id="dayTable" hidden></div>
+    <div id="dayHead"></div>
     <div class="day-grid" id="dayGridWrap">
       <div id="dayLeft"></div>
       <div class="map-wrap day-map-wrap" id="dayMapWrap">
         <div class="map-bar" data-act="map-toggle" data-k="day"><span class="mb-l"><svg class="i" viewBox="0 0 24 24"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg><b>當日路線地圖</b></span><span class="mb-btn">收合地圖</span></div>
         <div class="map-box day-map"><div class="map" id="dayMap"></div><span class="map-label" id="dayMapLabel">ROUTE</span><button class="btn sm day-fit" id="dayFit" data-act="day-fit" hidden></button></div>
       </div>
+    </div>
     </div>
   </section>
 
@@ -1080,7 +1121,7 @@ input[type=date],input[type=time]{cursor:pointer}
   </footer>
 </main>
 
-<button type="button" class="log-fab" id="logFab" data-act="act-log-fab" aria-label="新增紀錄"><svg viewBox="0 0 24 24" class="i"><path d="M12 5v14M5 12h14"/></svg>紀錄</button>
+<button type="button" class="log-fab" id="logFab" data-act="act-log-fab" aria-label="新增紀錄"><svg viewBox="0 0 24 24" class="i"><path d="M12 5v14M5 12h14"/></svg><span>紀錄</span></button>
 <div class="scrollbtns" id="scrollBtns"><button type="button" data-act="scroll-top" aria-label="回到最上面" title="回到最上面"><svg viewBox="0 0 24 24" class="i"><path d="M12 19V5"/><path d="m6 11 6-6 6 6"/></svg></button><button type="button" data-act="scroll-bottom" aria-label="到最下面" title="到最下面"><svg viewBox="0 0 24 24" class="i"><path d="M12 5v14"/><path d="m6 13 6 6 6-6"/></svg></button></div>
 <nav class="tabbar" id="tabbar">
   <a href="#overview" data-sec="overview"><svg class="i" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>總覽</a>
@@ -1315,6 +1356,10 @@ const gdir=(pts,mode)=>{if(pts.length<2)return '';const f=p=>`${p.lat},${p.lng}`
 
 /* ================= icons ================= */
 const IC={
+list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+table:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/>',
+map:'<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/>',
+expand:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
  plane:'<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>',
  calendar:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
  pin:'<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/>',
@@ -1849,13 +1894,15 @@ function renderWeather(){
 function renderDays(){
   const t=T();setTimeout(loadTripWx,0);if(S.ui.day==null||S.ui.day>=t.days.length){const ti=diffDays(t.start,todayIso());S.ui.day=ti>=0&&ti<t.days.length?ti:0}
   const i=S.ui.day,today=todayIso();
-  $('#dayTabs').innerHTML=`<button class="dtab add edit-only owner-only" data-act="day-add" data-pos="front">${ic('plus')}<span class="t">加在前面</span></button>`+t.days.map((d,k)=>{const ds=dayDate(t,k);return `<button class="dtab ${k===i?'on':''} ${ds===today?'today':''}" data-act="day" data-i="${k}"><span class="n">DAY ${k+1}</span><span class="t">${esc(d.title||'未命名')}</span><span class="d">${md(ds)}（${wk(ds)}）${multiCity()?` · ${esc(cityOf(d.city).name)}`:''}</span></button>`}).join('')+`<button class="dtab add edit-only owner-only" data-act="day-add" data-pos="end">${ic('plus')}<span class="t">加一天</span></button>`;
+  $('#dayTabs').innerHTML=`<button class="dtab add edit-only owner-only" data-act="day-add" data-pos="front">${ic('plus')}<span class="t">加在前面</span></button>`+t.days.map((d,k)=>{const ds=dayDate(t,k);return `<button class="dpill ${k===i?'on':''} ${ds===today?'today':''}" data-act="day" data-i="${k}" title="DAY ${k+1} ${esc(d.title||'')}"><span class="w">${wk(ds)}</span><span class="dd">${md(ds)}</span></button>`}).join('')+`<button class="dtab add edit-only owner-only" data-act="day-add" data-pos="end">${ic('plus')}<span class="t">加一天</span></button>`;
+  {const tb=$('#dayTabs'),on=tb.querySelector('.dpill.on');const upd=()=>{tb.classList.toggle('fade-r',tb.scrollLeft+tb.clientWidth<tb.scrollWidth-4);tb.classList.toggle('fade-l',tb.scrollLeft>4)};
+   if(on){const x=on.offsetLeft-(tb.clientWidth-on.offsetWidth)/2;tb.scrollLeft=Math.max(0,x)}tb.onscroll=upd;requestAnimationFrame(upd)}
   const day=t.days[i],ds=dayDate(t,i),stops=plannedList(day),cands=day.stops.filter(st=>!isPlanned(st)&&!st.log);
-  $('#dayViewBar').innerHTML=`<div class="pa-bar"><span class="seg"><button class="${gridView()?'':'on'}" data-act="day-view" data-v="day">每日</button><button class="${gridView()?'on':''}" data-act="day-view" data-v="grid">總表</button></span>`+`<span class="seg"><button class="${actMode()?'':'on'}" data-act="day-mode" data-m="plan">計畫</button><button class="${actMode()?'on':''}" data-act="day-mode" data-m="act">實際</button></span></div>`;
-  const gv=gridView();$('#dayTabs').hidden=gv;$('#dayGridWrap').hidden=gv;$('#dayTable').hidden=!gv;
+  $('#dayViewBar').innerHTML=`<div class="ftabs"><button class="ftab ${actMode()?'':'on'}" data-act="day-mode" data-m="plan">計畫</button><button class="ftab ${actMode()?'on':''}" data-act="day-mode" data-m="act">實際</button><span class="vicons"><button class="vico ${gridView()?'':'on'}" data-act="day-view" data-v="day" title="每日" aria-label="每日">${ic('list')}</button><button class="vico ${gridView()?'on':''}" data-act="day-view" data-v="grid" title="總表" aria-label="總表">${ic('table')}</button></span></div>`;
+  const gv=gridView();$('#dayTabs').hidden=gv;$('#dayGridWrap').hidden=gv;$('#dayHead').hidden=gv;$('#dayTable').hidden=!gv;
   window.syncLogFab&&syncLogFab();
-  if(gv){$('#dayTable').innerHTML=renderDayTable();return}
-  if(actMode()){$('#dayLeft').innerHTML=renderActual(i);renderDayMap();return}
+  if(gv){$('#dayTable').innerHTML=renderDayTable();fixGridSticky($('#dayTable'));return}
+  if(actMode()){const pl=actualList(day).map(st=>isLog(st)?logPlace(st):(st.act==='y'?resolve(st):null)).filter(r=>r&&hasLL(r));$('#dayHead').innerHTML=dayHeadHtml(i,pl);$('#dayLeft').innerHTML=renderActual(i);renderDayMap();return}
   const pts=[];let n=0,dist=0;
   const card=(st,r,cand)=>{const note=st.note||r.note||'';return `<div class="scard ${cand?'cand':''}" data-act="stop-focus" data-id="${st.id}">
         <div class="row1"><span class="grip" title="拖曳調整順序"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.2"/><circle cx="15" cy="6" r="1.2"/><circle cx="9" cy="12" r="1.2"/><circle cx="15" cy="12" r="1.2"/><circle cx="9" cy="18" r="1.2"/><circle cx="15" cy="18" r="1.2"/></svg></span><span class="cat-ic" style="--c:${r.color};${r.home?'color:var(--ink)':''}">${ic(r.icon)}</span><h4>${esc(r.name)}</h4>${r.must?'<span class="tag">必去</span>':''}${st.movedTo!=null?`<span class="tag dash">改到 DAY ${st.movedTo+1}</span>`:''}
@@ -1875,23 +1922,27 @@ function renderDays(){
   const candHtml=day.stops.some(s=>!s.log)?`<div class="cands" data-dz="cand"><div class="cands-h">${ic('pin')}<b>候選景點 ${cands.length}</b><span>長按（電腦直接拖）往上拉就能排進行程</span></div>
       <div class="cand-grid dz-list">${cands.map(st=>{const r=resolve(st);return `<div class="stop" data-sid="${st.id}" style="--c:${r.color}">${card(st,r,true)}</div>`}).join('')||'<div class="cand-empty">把行程拖到這裡可以改回候選</div>'}</div></div>`:'';
   const far=dist>15;
+  $('#dayHead').innerHTML=dayHeadHtml(i,pts);
   $('#dayLeft').innerHTML=`
-    <div class="day-head">
-      <div class="day-num">${pad(i+1)}<small>${md(ds)} · 週${wk(ds)}</small></div>
-      <div style="min-width:0;flex:1">
-        <h3>${esc(day.title||'還沒取名的一天')} ${day.tag?`<span class="tag dash" style="vertical-align:3px">${esc(day.tag)}</span>`:''}</h3>${wxChip(i)}
-        ${multiCity()||day.area?`<div class="day-area">${ic('pin')}${multiCity()?`<b>${esc(cityOf(day.city).name)}</b>${day.area?'・':''}`:''}${esc(day.area||'')}</div>`:''}
-      </div>
-      <div class="day-actions">
-        ${pts.length>1?`<a class="btn sm sun" href="${gdir(pts,far?'driving':'walking')}" target="_blank" rel="noopener">${ic('route')}Google 路線導航</a>`:''}
-        <button class="btn sm edit-only" data-act="day-edit" data-i="${i}">${ic('pencil')}當日主題／區域</button>
-      </div>
-    </div>
-    ${day.memo?`<div class="day-memo">${ic('pin')}<span>${esc(day.memo)}</span></div>`:''}
     ${rows?`<ol class="tl dz-list" data-dz="tl">${rows}</ol>`:(cands.length?`<div class="tl-empty" data-dz="tl"><div class="dz-list">${ic('route')}把下方候選景點拖到這裡，排出今天的順序</div></div>`:`<div class="empty">這天還沒有行程。<br>打開「編輯」，可以一次放進好幾個景點當候選，再慢慢排時段。</div>`)}
     ${candHtml}
-    <div class="add-row edit-block" style="margin-top:10px"><button class="btn sm solid" data-act="stop-bulk" data-i="${i}">${ic('plus')}一次加入多個景點</button> <button class="btn sm" data-act="stop-add" data-i="${i}">${ic('plus')}新增單一停留點</button></div>`;
+    <div class="add-row edit-block" style="margin-top:10px"><button class="btn sm" data-act="stop-bulk" data-i="${i}">${ic('plus')}一次加入多個景點</button></div>`;
   renderDayMap();
+}
+
+function dayHeadHtml(i,pts){
+  const t=T(),day=t.days[i],ds=dayDate(t,i),act=actMode(),far=(()=>{let d=0;for(let k=1;k<pts.length;k++)d+=km(pts[k-1],pts[k]);return d>15})();
+  const pending=act?plannedList(day).filter(st=>!st.act).length:0,mo=mapOpen('day');
+  return `<div class="dh">
+      <div class="dh-top"><span class="dh-n">${pad(i+1)}</span><div class="dh-t"><h3>${esc(day.title||'還沒取名的一天')}${day.tag&&!act?` <span class="tag dash">${esc(day.tag)}</span>`:''}</h3>
+        <small>${md(ds)}（週${wk(ds)}）${multiCity()||day.area?` · ${multiCity()?esc(cityOf(day.city).name)+(day.area?'・':''):''}${esc(day.area||'')}`:''}</small></div>
+        <button class="ibtn sm plain edit-only" data-act="day-edit" data-i="${i}" title="當日主題／區域">${ic('pencil')}</button></div>
+      <div class="dh-chips">${wxChip(i)}
+        <button class="hchip narrow-only ${mo?'on':''}" data-act="map-toggle" data-k="day">${ic('map')}地圖</button>
+        ${pts.length>1?`<a class="hchip" href="${gdir(pts,far?'driving':'walking')}" target="_blank" rel="noopener">${ic('nav')}導航</a>`:''}
+        ${act&&pending?`<button class="hchip y" data-act="act-all" data-i="${i}">${ic('check')}都照計畫</button>`:''}</div>
+      ${day.memo?`<div class="day-memo">${ic('pin')}<span>${esc(day.memo)}</span></div>`:''}
+    </div>`;
 }
 
 /* ================= 實際行程 ================= */
@@ -1923,12 +1974,6 @@ function renderActual(i){
         ${st.act?'':`<div class="actbar"><button type="button" class="btn sm" data-act="act-set" data-v="y" data-id="${st.id}">${ic('check')}有去</button><button type="button" class="btn sm ghost" data-act="act-set" data-v="n" data-id="${st.id}">沒去</button></div>`}</div></li>`}).join('');
   const skipHtml=skipped.length?`<div class="act-skip"><div class="cands-h"><b>沒去的 ${skipped.length}</b><span>計畫裡有、但這天沒去（或改到別天）</span></div>${skipped.map(st=>{const r=resolve(st);return st.movedTo!=null?`<div class="skip-row"><s>${esc(whenLabel(st)||'')} ${esc(r.name)}</s><span class="tag dash">改到 DAY ${st.movedTo+1}</span></div>`:`<div class="skip-row"><s>${esc(whenLabel(st)||'')} ${esc(r.name)}</s><button class="btn sm ghost" data-act="act-set" data-v="" data-id="${st.id}">改回來</button></div>`}).join('')}</div>`:'';
   return `
-    <div class="day-head">
-      <div class="day-num">${pad(i+1)}<small>${md(ds)} · 週${wk(ds)}</small></div>
-      <div style="min-width:0;flex:1"><h3>${esc(day.title||'還沒取名的一天')} <span class="tag dash" style="vertical-align:3px">實際</span></h3>${wxChip(i)}
-        </div>
-      <div class="day-actions">${pending.length?`<button class="btn sm sun" data-act="act-all" data-i="${i}">${ic('check')}這天都照計畫</button>`:''}<button class="btn sm solid" data-act="act-log-add" data-i="${i}">${ic('plus')}紀錄</button></div>
-    </div>
     ${rows?`<ol class="tl act-tl dz-list" data-dz="act">${rows}</ol>`:`<div class="empty">還沒有紀錄。<br>按「＋ 紀錄」寫下這天發生的事，例如幾點起床、在哪集合。</div>`}
     ${skipHtml}`;
 }
@@ -2003,7 +2048,7 @@ function renderDayTable(){
   const mode=actMode()?'act':'plan',{cols,h0,h1,hasNone,stayRuns}=gridData(mode),today=todayIso();
   const hours=[];for(let h=h0;h<=h1;h++)hours.push(h);
   const cell=(c,list)=>`<td class="gc${c.ds===today?' today':''}" data-act="grid-day" data-i="${c.i}">${list.map(e=>`<div>${esc(e.text)}</div>`).join('')}</td>`;
-  return `<div class="grid-tools"><span class="hint">${mode==='act'?'實際走過的行程（沒去的不列）':'原本排的計畫'}・點格子可以打開那一天</span><button class="btn sm solid" data-act="grid-xlsx">${ic('file')}下載 Excel</button></div>
+  return `<div class="grid-tools"><button class="btn sm" data-act="grid-full">${ic('expand')}全螢幕</button><button class="btn sm solid" data-act="grid-xlsx">${ic('file')}下載 Excel</button></div>
   <div class="grid-wrap"><table class="dgrid">
     <thead>
       <tr class="g-date"><th></th>${cols.map(c=>`<th class="${c.ds===today?'today':''}">${md(c.ds)}<small>週${wk(c.ds)} · DAY ${c.i+1}</small></th>`).join('')}</tr>
@@ -2015,6 +2060,13 @@ function renderDayTable(){
       ${hours.map(h=>`<tr><th class="gh">${hourLabel(h)}${h>=24?'<small>凌晨</small>':''}</th>${cols.map(c=>cell(c,c.ents.filter(e=>e.r>=0&&Math.floor(e.r/60)===h))).join('')}</tr>`).join('')}
     </tbody></table></div>`;
 }
+function fixGridSticky(root){const tb=root&&root.querySelector('.dgrid');if(!tb)return;requestAnimationFrame(()=>{let top=0;tb.querySelectorAll('thead tr').forEach(tr=>{[...tr.children].forEach(c=>c.style.top=top+'px');top+=tr.getBoundingClientRect().height})})}
+function openGridFull(){
+  closeGridFull();const d=document.createElement('div');d.className='grid-full';d.id='gridFull';
+  d.innerHTML=`<div class="gf-head"><b>${esc(T().name||'')}・${actMode()?'實際':'計畫'}總表</b><span class="gf-r"><button class="btn sm solid" data-act="grid-xlsx">${ic('file')}Excel</button><button class="ibtn" data-act="grid-full-close" aria-label="關閉">${ic('x')}</button></span></div>`+renderDayTable().replace(/^[\s\S]*?(<div class="grid-wrap">)/,'$1');
+  document.body.appendChild(d);document.documentElement.classList.add('gf-lock');fixGridSticky(d);
+}
+function closeGridFull(){const d=document.getElementById('gridFull');if(d){d.remove();document.documentElement.classList.remove('gf-lock')}}
 async function exportGridExcel(){
   toast('正在產生 Excel…');
   try{if(!window.XLSX||!window.XLSX.__styled){await loadScript('https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js');if(window.XLSX)window.XLSX.__styled=1}}catch(e){return toast('Excel 元件載入失敗，請確認網路')}
@@ -2455,7 +2507,7 @@ function linkAuto(form){
       let approx=false;if(!pos&&name){hint.textContent='找位置中…';const ad=deName(addr).replace(/\bP\.\s*/g,'Phố ').replace(/\s*\d{5,6}\s*/g,' ').trim();const p=await findPlace(ad||deName(name),deName(name));if(my!==seq)return;if(p){pos=[p.lat,p.lng];approx=true}}
       if(pos&&pickerSet){pickerSet(pos[0],pos[1],true,16);hint.textContent=approx?'已用名稱找到大概位置，請在地圖確認':'已從連結帶入座標 ✓'}
       else hint.textContent=resolverUrl()?'這個連結讀不到座標，請在下方地圖點位置。':'短網址需要先在後台設定「短網址解析器」才讀得到座標。'};
-    el.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(go,350)});el.addEventListener('change',go)})}
+    el.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(go,350)});el.addEventListener('paste',()=>{clearTimeout(tm);tm=setTimeout(go,120)});el.addEventListener('change',go);el.addEventListener('blur',go)})}
 function setupPicker(d){
   const t=T(),latI=$('[data-k=lat]'),lngI=$('[data-k=lng]');
   const set=(la,ln,pan,zm)=>{latI.value=(+la).toFixed(6);lngI.value=(+ln).toFixed(6);if(pickMap&&mk){mk.setLatLng([la,ln]);mk.setOpacity(1);if(pan)pickMap.setView([la,ln],zm||Math.max(pickMap.getZoom(),15))}};
@@ -2718,15 +2770,17 @@ const A={
  'day-fit':el=>{if(!dayFitState||!dayMap)return;const s=dayFitState;s.showingAll=!s.showingAll;dayMap.flyToBounds(s.showingAll?s.all:s.core,{padding:[46,46],maxZoom:16,duration:.7});el.innerHTML=s.showingAll?`${ic('pin')}聚焦市區`:`${ic('globe')}顯示全部 ${s.all.length} 站`},
  day:el=>{S.ui.day=+el.dataset.i;save();renderDays()},
  'day-view':el=>{S.ui.dayView=el.dataset.v;save();renderDays();if(el.dataset.v==='day'&&dayMap)setTimeout(()=>dayMap.invalidateSize(),60)},
- 'grid-day':el=>{S.ui.day=+el.dataset.i;S.ui.dayView='day';save();renderDays();setTimeout(()=>{dayMap&&dayMap.invalidateSize();$('#dayTabs').scrollIntoView({behavior:'smooth',block:'start'})},60)},
+ 'grid-day':el=>{closeGridFull();S.ui.day=+el.dataset.i;S.ui.dayView='day';save();renderDays();setTimeout(()=>{dayMap&&dayMap.invalidateSize();$('#dayTabs').scrollIntoView({behavior:'smooth',block:'start'})},60)},
  'grid-xlsx':()=>exportGridExcel(),
+ 'grid-full':()=>openGridFull(),
+ 'grid-full-close':()=>closeGridFull(),
  'day-mode':el=>{S.ui.dayMode=el.dataset.m;save();renderDays()},
  'act-set':el=>{const f=findStop(el.dataset.id);if(!f)return;el.dataset.v?f.s.act=el.dataset.v:delete f.s.act;commit()},
  'act-all':el=>{const d=T().days[+el.dataset.i];plannedList(d).forEach(s=>{if(!s.act)s.act='y'});commit();toast('這天都標成有去了')},
  'act-edit':el=>{const f=findStop(el.dataset.id);if(f)actEdit(f.s)},
  'act-log':(el,e)=>{if(e&&e.target.closest('a'))return;if(e&&e.target.closest('button')&&e.target.closest('button')!==el)return;const f=findStop(el.dataset.id);if(f)logEdit(f.s,f.i)},
  'act-log-add':el=>logEdit(null,+el.dataset.i),
- 'act-log-fab':()=>logEdit(null,S.ui.day||0),
+ 'act-log-fab':()=>actMode()?logEdit(null,S.ui.day||0):editStop(null,S.ui.day||0),
  'act-focus':(el,e)=>{if(e.target.closest('a,button'))return;hlStop(el.dataset.id,true)},
  'stop-focus':(el,e)=>{if(e.target.closest('a,button'))return;hlStop(el.dataset.id,true)},
  'stop-add':el=>editStop(null,+el.dataset.i),
@@ -2838,7 +2892,7 @@ const A={
  'copy-name':(el,e)=>{e.stopPropagation();copyText(el.dataset.v||'')},
  'resolver-save':async()=>{const v=$('#resolverIn').value.trim().replace(/\/$/,'');T().resolver=v;try{v?localStorage.setItem('tripdesk.resolver',v):localStorage.removeItem('tripdesk.resolver')}catch(e){}commit();if(!v)return toast('已清除');toast('測試中…');const x=await resolveLink('https://www.google.com/maps/place/Hoan+Kiem+Lake/@21.0287,105.8523,17z');toast(x?'已儲存，解析器運作正常 ✓':'已儲存，但測試失敗：請確認網址是否正確');renderDrawer()},
  'backfill':async()=>{const list=T().spots.filter(s=>!hasLL(s)&&s.url);let ok=0;toast(`補座標中（${list.length}）…`);for(const s of list){const x=await resolveLink(s.url);const cur=T().spots.find(y=>y.id===s.id);if(x&&num(x.lat)&&cur){cur.lat=x.lat;cur.lng=x.lng;if(!cur.local&&x.address)cur.local=x.address;ok++}}commit();renderDrawer();toast(`完成：${ok}/${list.length} 個景點已補上座標`)},
- 'map-toggle':el=>setMap(el.dataset.k,!mapOpen(el.dataset.k)),
+ 'map-toggle':el=>{setMap(el.dataset.k,!mapOpen(el.dataset.k));if(el.dataset.k==='day')renderDays()},
  'fl-collapse':()=>{S.ui.flCol=!S.ui.flCol;save();renderFlights()},
  'reset-all':()=>confirmBox('清除這台裝置上所有旅程資料，回到網頁內建的版本？（分帳與勾選都會消失）',()=>{try{localStorage.removeItem(KEY)}catch(e){}location.reload()},'清除'),
 };
@@ -2856,7 +2910,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();closeD
 function navSpy(){const ids=['overview','flights','weather','days','spots','stay','todo','split'];const io=new IntersectionObserver(es=>{if(layout()==='tabs')return;es.forEach(en=>{if(en.isIntersecting){const id=en.target.id;$$('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+id));
   const map={overview:'overview',flights:'overview',weather:'overview',days:'days',spots:'spots',stay:'stay',todo:'todo',split:'split'};$$('#tabbar a').forEach(a=>a.classList.toggle('on',a.dataset.sec===map[id]))}})},{rootMargin:'-45% 0px -50% 0px'});ids.forEach(id=>{const el=document.getElementById(id);el&&io.observe(el)})}
 
-(()=>{const fab=document.getElementById('logFab');let vis=false;const sync=()=>{fab&&fab.classList.toggle('show',vis&&actMode()&&!gridView())};
+(()=>{const fab=document.getElementById('logFab');let vis=false;const sync=()=>{fab&&(fab.classList.toggle('show',vis&&!gridView()),fab.querySelector('span')&&(fab.querySelector('span').textContent=actMode()?'紀錄':'行程'))};
   window.syncLogFab=sync;const tgt=document.getElementById('dayLeft');if(fab&&tgt&&'IntersectionObserver'in window)new IntersectionObserver(es=>{vis=es[0].isIntersecting;sync()},{rootMargin:'-80px 0px -120px 0px'}).observe(tgt)})();
 (()=>{let raf=0;const upd=()=>{raf=0;const y=scrollY,max=document.documentElement.scrollHeight-innerHeight,b=document.getElementById('scrollBtns');if(!b)return;b.classList.toggle('show',max>600&&y>300);b.classList.toggle('at-end',y>max-80)};addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(upd)},{passive:true});addEventListener('resize',upd);setTimeout(upd,500)})();
 document.addEventListener('focusin',e=>{if(e.target.matches('input,textarea,select'))document.body.classList.add('typing')});
