@@ -1948,13 +1948,13 @@ function dayHeadHtml(i,pts){
 /* ================= 實際行程 ================= */
 const isLog=st=>!!st.log;
 const rememberTime=v=>{if(v){S.ui.lastTime=v}};
-const tMin=v=>{if(!v)return null;const[h,m]=String(v).split(':').map(Number);return isNaN(h)?null:(h<LATE?h+24:h)*60+(m||0)};
-const lateTag=v=>v&&+String(v).split(':')[0]<LATE?'<small class="late">凌晨</small>':'';
+const tMin=(v,early)=>{if(!v)return null;const[h,m]=String(v).split(':').map(Number);return isNaN(h)?null:(h<LATE&&!early?h+24:h)*60+(m||0)};
+const lateTag=(v,early)=>v&&+String(v).split(':')[0]<LATE?`<small class="late">${early?'清晨':'凌晨'}</small>`:'';
 const actMode=()=>S.ui.dayMode==='act';
 function actualList(day){
   const plan=plannedList(day),logs=day.stops.filter(isLog);let last=-1;
-  const items=plan.filter(st=>st.act!=='n').map((st,k)=>{let r=tMin(st.at);if(r==null)r=hasWhen(st)?stopRank(st):null;if(r==null||r>=99999)r=last;last=Math.max(last,r);return{st,r,k}});
-  logs.forEach((st,k)=>items.push({st,r:tMin(st.at)??99998,k:1000+k}));
+  const items=plan.filter(st=>st.act!=='n').map((st,k)=>{let r=tMin(st.at,st.early);if(r==null)r=hasWhen(st)?stopRank(st):null;if(r==null||r>=99999)r=last;last=Math.max(last,r);return{st,r,k}});
+  logs.forEach((st,k)=>items.push({st,r:tMin(st.at,st.early)??99998,k:1000+k}));
   return items.sort((a,b)=>a.r-b.r||a.k-b.k).map(x=>x.st);
 }
 function logPlace(st){if(st.ref&&st.ref!=='_none'&&st.ref!=='_custom'){const r=resolve(st);return r}if(st.name||hasLL(st)||st.url)return{name:st.name||'',lat:st.lat,lng:st.lng,color:'#3B3431',icon:'pin',url:st.url};return null}
@@ -1963,10 +1963,10 @@ function renderActual(i){
   let n=0;
   const rows=list.map(st=>{
     if(isLog(st)){const pl=logPlace(st),ll=pl&&hasLL(pl);if(ll)n++;
-      return `<li class="stop alog" data-aid="${st.id}" data-sid="${st.id}" style="--c:${pl&&pl.color||'var(--muted)'}"><div class="tm">${st.at?esc(st.at)+lateTag(st.at):'<span class="nt">—</span>'}</div><div class="rail"><span class="pin lpin">${ll?n:'✎'}</span></div>
+      return `<li class="stop alog" data-aid="${st.id}" data-sid="${st.id}" style="--c:${pl&&pl.color||'var(--muted)'}"><div class="tm">${st.at?esc(st.at)+lateTag(st.at,st.early):'<span class="nt">—</span>'}</div><div class="rail"><span class="pin lpin">${ll?n:'✎'}</span></div>
         <div class="scard" data-act="act-log" data-id="${st.id}"><div class="row1"><span class="grip" title="拖曳調整順序"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.2"/><circle cx="15" cy="6" r="1.2"/><circle cx="9" cy="12" r="1.2"/><circle cx="15" cy="12" r="1.2"/><circle cx="9" cy="18" r="1.2"/><circle cx="15" cy="18" r="1.2"/></svg></span>${pl&&pl.name?`<span class="cat-ic" style="--c:${pl.color||'#3B3431'}">${ic(pl.icon||'pin')}</span><h4>${esc(pl.name)}</h4>${st.from?`<span class="tag dash">從 DAY ${(findStop(st.from)||{i:-1}).i+1} 搬來</span>`:''}`:`<h4 class="ltext">${esc(st.text||'')}</h4>`}<span class="acts">${ll?`<a class="ibtn sm plain" href="${esc(pl.url||gmap(pl.lat,pl.lng))}" target="_blank" rel="noopener" title="Google Maps">${ic('nav')}</a>`:''}<button class="ibtn sm plain" data-act="act-log" data-id="${st.id}" title="編輯">${ic('pencil')}</button></span></div>${pl&&pl.name&&st.text?`<div class="note ltext">${esc(st.text)}</div>`:''}</div></li>`}
     const r=resolve(st),ll=hasLL(r);if(ll)n++;const pt=whenLabel(st),moved=st.at&&st.at!==st.time;
-    return `<li class="stop ${st.act==='y'?'done':'pending'}" data-aid="${st.id}" data-sid="${st.id}" style="--c:${r.color}"><div class="tm">${st.at?`${esc(st.at)}${lateTag(st.at)}${moved&&pt?`<s>${esc(pt)}</s>`:''}`:pt?(st.time?esc(pt):`<span class="slot">${esc(pt)}</span>`):'<span class="nt">—</span>'}</div>
+    return `<li class="stop ${st.act==='y'?'done':'pending'}" data-aid="${st.id}" data-sid="${st.id}" style="--c:${r.color}"><div class="tm">${st.at?`${esc(st.at)}${lateTag(st.at,st.early)}${moved&&pt?`<s>${esc(pt)}</s>`:''}`:pt?(st.time?esc(pt):`<span class="slot">${esc(pt)}</span>`):'<span class="nt">—</span>'}</div>
       <div class="rail"><span class="pin" style="${r.home?'color:var(--ink)':''}">${ll?n:'·'}</span></div>
       <div class="scard" data-act="act-focus" data-id="${st.id}"><div class="row1"><span class="grip" title="拖曳調整順序"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.2"/><circle cx="15" cy="6" r="1.2"/><circle cx="9" cy="12" r="1.2"/><circle cx="15" cy="12" r="1.2"/><circle cx="9" cy="18" r="1.2"/><circle cx="15" cy="18" r="1.2"/></svg></span><span class="cat-ic" style="--c:${r.color}">${ic(r.icon)}</span><h4>${esc(r.name)}</h4>
         <span class="acts">${ll?`<a class="ibtn sm plain" href="${esc(r.url||gmap(r.lat,r.lng))}" target="_blank" rel="noopener" title="Google Maps">${ic('nav')}</a>`:''}<button class="ibtn sm plain" data-act="act-edit" data-id="${st.id}" title="修改實際時間／備註">${ic('pencil')}</button></span></div>
@@ -1981,10 +1981,10 @@ function actEdit(st){
   const r=resolve(st);
   openForm({title:r.name,fields:[
     {k:'act',label:'這一站',type:'select',opts:[{v:'y',l:'✓ 有去'},{v:'n',l:'✗ 沒去'},{v:'',l:'還沒標記'}]},
-    {k:'at',label:`實際時間（計畫：${whenLabel(st)||'未定'}）`,type:'time'},
+    {k:'at',label:`實際時間（計畫：${whenLabel(st)||'未定'}）`,type:'time'},{k:'early',label:'凌晨 0–5 點的時間算在',type:'select',opts:[{v:'',l:'這天最後（熬夜還沒睡）'},{v:'1',l:'這天一開始（早起）'}],when:{k:'@late',eq:''}},
     {k:'anote',label:'實際狀況（選填）',type:'textarea',ph:'例如：排隊 40 分鐘、比想像中好吃'}],
-    data:{act:st.act||'',at:st.at||S.ui.lastTime||'',anote:st.anote||''},
-    onSave:o=>{const f=findStop(st.id);if(!f)return;const s=f.s;rememberTime(o.at);o.act?s.act=o.act:delete s.act;o.at?s.at=o.at:delete s.at;o.anote?s.anote=o.anote:delete s.anote}});
+    data:{act:st.act||'',at:st.at||S.ui.lastTime||'',anote:st.anote||'',early:st.early?'1':''},
+    onSave:o=>{const f=findStop(st.id);if(!f)return;const s=f.s;rememberTime(o.at);o.act?s.act=o.act:delete s.act;o.at?s.at=o.at:delete s.at;o.at&&o.early&&+o.at.split(':')[0]<LATE?s.early=true:delete s.early;o.anote?s.anote=o.anote:delete s.anote}});
 }
 function logEdit(st,dayI){
   const t=T(),isNew=!st;st=st||{id:uid('lg'),log:true};
@@ -1994,16 +1994,16 @@ function logEdit(st,dayI){
   const restore=id=>{const f=id&&findStop(id);if(f){delete f.s.act;delete f.s.movedTo}};
   openForm({title:isNew?'新增紀錄':'編輯紀錄',fields:[
     {k:'day',label:'哪一天',type:'select',opts:t.days.map((d,i)=>({v:i,l:`DAY ${i+1} · ${md(dayDate(t,i))} ${d.title||''}`}))},
-    {k:'at',label:'時間（半夜 0:00–4:59 會算在這天的最後）',type:'time'},
+    {k:'at',label:'時間',type:'time'},{k:'early',label:'凌晨 0–5 點的時間算在',type:'select',opts:[{v:'',l:'這天最後（熬夜還沒睡）'},{v:'1',l:'這天一開始（早起）'}],when:{k:'@late',eq:''}},
     {k:'ref',label:'地點（會當作標題）',type:'select',full:1,opts},
     {k:'url',label:'Google Maps 連結（選填）',full:1,ph:'貼上 Google Maps 分享的連結，會自動帶入名稱和位置',when:{k:'ref',eq:'_custom'}},{k:'name',label:'地點名稱',full:1,when:{k:'ref',eq:'_custom'}},
     {k:'text',label:'做了什麼（選填）',type:'textarea',ph:'例如：起床、在飯店大廳集合、排隊 30 分鐘、買了兩包咖啡豆'},
     {k:'loc',label:'地點座標（貼連結會自動帶入，也可以在地圖上點）',type:'latlng',when:{k:'ref',eq:'_custom'}}],
-    data:{...st,day:dayI,ref,at:st.at||(isNew?S.ui.lastTime||'':''),text:st.text||''},
+    data:{...st,day:dayI,ref,at:st.at||(isNew?S.ui.lastTime||'':''),text:st.text||'',early:st.early?'1':''},
     
     onSave:o=>{const hasPlace=o.ref!=='_none'&&!(o.ref==='_custom'&&!o.name&&!(num(o.lat)&&num(o.lng)));
       if(!o.text&&!hasPlace){toast('請選地點或寫下做了什麼');return false}
-      const n={id:st.id,log:true};if(o.text)n.text=o.text;if(o.at)n.at=o.at;rememberTime(o.at);
+      const n={id:st.id,log:true};if(o.text)n.text=o.text;if(o.at)n.at=o.at;if(o.at&&o.early&&+o.at.split(':')[0]<LATE)n.early=true;rememberTime(o.at);
       if(o.ref.startsWith('mv:')){const fid=o.ref.slice(3),f=findStop(fid);if(f){const s=f.s;if(s.ref)n.ref=s.ref;else{['name','lat','lng','url'].forEach(k=>{if(s[k]!=null)n[k]=s[k]})}n.from=fid;s.act='n';s.movedTo=+o.day}}
       else if(o.ref==='_custom'){if(o.name)n.name=o.name;if(o.url)n.url=o.url;if(num(o.lat)&&num(o.lng)){n.lat=o.lat;n.lng=o.lng}}else if(o.ref!=='_none')n.ref=o.ref;
       if(st.from&&n.from!==st.from)restore(st.from);
@@ -2012,7 +2012,7 @@ function logEdit(st,dayI){
       S.ui.day=+o.day},
     onDelete:isNew?null:()=>confirmBox(`刪除這則紀錄？${st.from?'<br><small>原本那天的行程會恢復成「還沒標記」。</small>':''}`,()=>{const f=findStop(st.id);if(f){f.d.stops.splice(f.d.stops.indexOf(f.s),1);restore(st.from);commit()}},'刪除')});
 }
-const effMin=st=>{const a=tMin(st.at);if(a!=null)return a;if(!isLog(st)&&hasWhen(st))return stopRank(st);return null};
+const effMin=st=>{const a=tMin(st.at,st.early);if(a!=null)return a;if(!isLog(st)&&hasWhen(st))return stopRank(st);return null};
 const hhmm=m=>{m=((Math.round(m)%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
 function applyActDrop(sid,beforeId){
   const t=T(),day=t.days[S.ui.day||0];if(!day||sid===beforeId)return;
@@ -2020,7 +2020,7 @@ function applyActDrop(sid,beforeId){
   const rest=list.filter(s=>s.id!==sid),k=beforeId?rest.findIndex(s=>s.id===beforeId):-1,at=k<0?rest.length:k;
   let prev=null,next=null;for(let j=at-1;j>=0;j--){const v=effMin(rest[j]);if(v!=null){prev=v;break}}for(let j=at;j<rest.length;j++){const v=effMin(rest[j]);if(v!=null){next=v;break}}
   let m;if(prev!=null&&next!=null)m=next-prev>=10?Math.round((prev+next)/2/5)*5:Math.round((prev+next)/2);else if(prev!=null)m=prev+30;else if(next!=null)m=Math.max(0,next-30);else{toast('前後都沒有時間，請直接點鉛筆填時間');return renderDays()}
-  const v=hhmm(m),f=findStop(sid);if(!f)return;f.s.at=v;rememberTime(v);commit();setTimeout(()=>toast(`時間改成 ${v}`),60);
+  const v=hhmm(m),f=findStop(sid);if(!f)return;f.s.at=v;if(m<LATE*60)f.s.early=true;else delete f.s.early;rememberTime(v);commit();setTimeout(()=>toast(`時間改成 ${v}`),60);
 }
 /* ================= 行程總表（每天一欄、每小時一列） ================= */
 const gridView=()=>S.ui.dayView==='grid';
@@ -2028,7 +2028,7 @@ function gridData(mode){
   const t=T(),cols=t.days.map((day,i)=>{
     const list=mode==='act'?actualList(day):plannedList(day);let last=-1;
     const ents=list.map(st=>{
-      const log=isLog(st),tm=mode==='act'?(st.at||(!log?st.time:'')):st.time;let r=tm?tMin(tm):(!log&&slotOf(st.slot))?stopRank(st):null;
+      const log=isLog(st),tm=mode==='act'?(st.at||(!log?st.time:'')):st.time;let r=tm?tMin(tm,tm===st.at&&st.early):(!log&&slotOf(st.slot))?stopRank(st):null;
       if(r==null)r=last;else last=Math.max(last,r);
       let name='',sub='';
       if(log){const pl=logPlace(st);name=pl&&pl.name?pl.name:(st.text||'');if(pl&&pl.name&&st.text)sub=st.text}
@@ -2459,8 +2459,8 @@ function openForm({title,fields,data={},onSave,onDelete,saveLabel='儲存',note}
     else if(el.type==='checkbox')o[k]=el.checked;
     else if(el.type==='number'){o[k]=el.value===''?null:+el.value}
     else o[k]=el.value.trim()});return o};
-  const vis=()=>{const o=collect();$$('[data-when]',form).forEach(el=>{const[k,eq]=el.dataset.when.split('=');el.style.display=String(o[k])===eq?'':'none'});if(pickMap)setTimeout(()=>pickMap&&pickMap.invalidateSize(),30)};
-  form.addEventListener('change',vis);vis();
+  const vis=()=>{const o=collect();$$('[data-when]',form).forEach(el=>{const[k,eq]=el.dataset.when.split('=');if(k==='@late'){const h=+String(o.at||'').split(':')[0];el.style.display=o.at&&h<LATE?'':'none';return}el.style.display=String(o[k])===eq?'':'none'});if(pickMap)setTimeout(()=>pickMap&&pickMap.invalidateSize(),30)};
+  form.addEventListener('change',vis);form.addEventListener('input',e=>{if(e.target.dataset&&e.target.dataset.k==='at')vis()});vis();
   form.addEventListener('click',e=>{const b=e.target.closest('button[type=button]');if(!b)return;
     if(b.dataset.sw){const w=b.parentElement;w.dataset.v=b.dataset.sw;$$('button',w).forEach(x=>x.classList.toggle('on',x===b))}
     if(b.dataset.ic){const w=b.parentElement;w.dataset.v=b.dataset.ic;$$('button',w).forEach(x=>x.classList.toggle('on',x===b))}
@@ -2569,7 +2569,7 @@ function editStop(st,dayI,forceNew){
   const t=T(),isNew=!st||!!forceNew;st=st||{id:uid('st'),time:'',ref:t.spots[0]?t.spots[0].id:'_custom'};
   const data={...st,time:st.time||S.ui.lastTime||'',day:dayI,ref:st.ref||'_custom',tmode:st.time?'exact':slotOf(st.slot)?'slot':st.planned?'order':'none',slot:st.slot||'am'};
   openForm({title:forceNew?'排進行程':isNew?'新增停留點':'編輯停留點',fields:stopFields(dayI),data,
-    onSave:o=>{const n={id:st.id,note:o.note};['act','at','anote','movedTo'].forEach(k=>{if(st[k]!=null)n[k]=st[k]});if(o.tmode==='exact'&&o.time){n.time=o.time;rememberTime(o.time)}else if(o.tmode==='slot')n.slot=o.slot;if(o.tmode!=='none')n.planned=true;if(o.ref==='_custom'){if(!o.name){toast('請輸入地點名稱');return false}n.name=o.name;if(o.url)n.url=o.url;if(num(o.lat)&&num(o.lng)){n.lat=o.lat;n.lng=o.lng}}else n.ref=o.ref;
+    onSave:o=>{const n={id:st.id,note:o.note};['act','at','anote','movedTo','early'].forEach(k=>{if(st[k]!=null)n[k]=st[k]});if(o.tmode==='exact'&&o.time){n.time=o.time;rememberTime(o.time)}else if(o.tmode==='slot')n.slot=o.slot;if(o.tmode!=='none')n.planned=true;if(o.ref==='_custom'){if(!o.name){toast('請輸入地點名稱');return false}n.name=o.name;if(o.url)n.url=o.url;if(num(o.lat)&&num(o.lng)){n.lat=o.lat;n.lng=o.lng}}else n.ref=o.ref;
       const D=T().days[+o.day],f=isNew?null:findStop(st.id);
       if(f&&f.d===D&&(!D.manual||(stopRank(f.s)===stopRank(n)))){D.stops[D.stops.indexOf(f.s)]=n}
       else{if(f)f.d.stops.splice(f.d.stops.indexOf(f.s),1);
