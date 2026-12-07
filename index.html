@@ -1006,6 +1006,12 @@ input[type=date],input[type=time]{cursor:pointer}
 .move .mv-link{display:inline-flex;align-items:center;color:var(--muted);text-decoration:none;font-size:12px}
 .move .mv-link .i{color:var(--muted);margin-right:2px}
 .cwrap{min-width:0;flex:1}
+.scard .cfoot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px;min-height:28px}
+.scard .cfoot .acts{margin-left:auto;display:inline-flex;gap:2px}
+.scard .cfoot .stn{margin:0;min-width:0}
+.scard .cfoot .actbar{margin:0}
+.scard.is-must{background:color-mix(in srgb,var(--sun) 30%,var(--paper));border-color:var(--ink)}
+.scard.is-must .cat-ic{box-shadow:0 0 0 2px var(--paper)}
 .psum-tbl{font-size:13px}
 .psum-tbl .ph,.psum-tbl summary,.psum-tbl .pi,.psum-tbl .pt{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.2fr) minmax(0,1fr);gap:8px;align-items:center}
 .psum-tbl .ph{font-size:11.5px;color:var(--muted);padding:0 0 6px;border-bottom:1.3px solid var(--ink)}
@@ -1919,12 +1925,11 @@ function renderDays(){
   if(gv){$('#dayTable').innerHTML=renderDayTable();fixGridSticky($('#dayTable'));return}
   if(actMode()){const pl=actualList(day).map(st=>isLog(st)?logPlace(st):(st.act==='y'?resolve(st):null)).filter(r=>r&&hasLL(r));$('#dayHead').innerHTML=dayHeadHtml(i,pl);$('#dayLeft').innerHTML=renderActual(i);renderDayMap();return}
   const pts=[];let n=0,dist=0;
-  const card=(st,r,cand,mv)=>{const note=st.note||r.note||'';return `${mv||''}<div class="scard ${cand?'cand':''}" data-act="stop-focus" data-id="${st.id}">
-        <div class="row1"><span class="grip" title="拖曳調整順序"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.2"/><circle cx="15" cy="6" r="1.2"/><circle cx="9" cy="12" r="1.2"/><circle cx="15" cy="12" r="1.2"/><circle cx="9" cy="18" r="1.2"/><circle cx="15" cy="18" r="1.2"/></svg></span><span class="cat-ic" style="--c:${r.color};${r.home?'color:var(--ink)':''}">${ic(r.icon)}</span><h4>${esc(r.name)}</h4>${r.must?'<span class="tag">必去</span>':''}${st.movedTo!=null?`<span class="tag dash">改到 DAY ${st.movedTo+1}</span>`:''}
-          <span class="acts"><button class="ibtn sm plain copy" data-act="copy-name" data-v="${esc(r.name)}" title="複製名稱">${ic('copy')}</button><a class="ibtn sm plain" href="${esc(r.url||(hasLL(r)?gmap(r.lat,r.lng):'#'))}" target="_blank" rel="noopener" title="Google Maps" data-stop>${ic('nav')}</a>
-          </span></div>
-        ${r.local?`<div class="sub">${esc(r.local)}</div>`:''}${r.station?`<div class="sub stn">${ic('route')}${esc(r.station)}</div>`:''}
+  const card=(st,r,cand,mv)=>{const note=st.note||r.note||'';return `${mv||''}<div class="scard ${cand?'cand':''}${r.must?' is-must':''}" data-act="stop-focus" data-id="${st.id}">
+        <div class="row1"><span class="grip" title="拖曳調整順序"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.2"/><circle cx="15" cy="6" r="1.2"/><circle cx="9" cy="12" r="1.2"/><circle cx="15" cy="12" r="1.2"/><circle cx="9" cy="18" r="1.2"/><circle cx="15" cy="18" r="1.2"/></svg></span><span class="cat-ic" style="--c:${r.color};${r.home?'color:var(--ink)':''}">${ic(r.icon)}</span><h4>${esc(r.name)}</h4>${st.movedTo!=null?`<span class="tag dash">改到 DAY ${st.movedTo+1}</span>`:''}</div>
+        ${r.local?`<div class="sub">${esc(r.local)}</div>`:''}
         ${note?`<div class="note">${esc(note)}</div>`:''}
+        <div class="cfoot">${r.station?`<span class="sub stn">${ic('route')}${esc(r.station)}</span>`:'<span></span>'}<span class="acts"><button class="ibtn sm plain copy" data-act="copy-name" data-v="${esc(r.name)}" title="複製名稱">${ic('copy')}</button><a class="ibtn sm plain" href="${esc(r.url||(hasLL(r)?gmap(r.lat,r.lng):'#'))}" target="_blank" rel="noopener" title="Google Maps" data-stop>${ic('nav')}</a></span></div>
         ${edbar('stop-edit','stop-del',st.id,'',cand?'排時段':'編輯')}
       </div>`};
   let lastRank=-1;
@@ -1988,10 +1993,10 @@ function renderActual(i){
     const r=resolve(st),ll=hasLL(r),mvA=moveHtml(st,prevA,r);if(ll){n++;prevA=r}const pt=whenLabel(st),moved=st.at&&st.at!==st.time;
     return `<li class="stop ${st.act==='y'?'done':'pending'}" data-aid="${st.id}" data-sid="${st.id}" style="--c:${r.color}"><div class="tm">${st.at?`${esc(st.at)}${lateTag(st.at,st.early)}${moved&&pt?`<s>${esc(pt)}</s>`:''}`:pt?(st.time?esc(pt):`<span class="slot">${esc(pt)}</span>`):'<span class="nt">—</span>'}</div>
       <div class="rail"><span class="pin" style="${r.home?'color:var(--ink)':''}">${ll?n:'·'}</span></div>
-      <div class="cwrap">${mvA}<div class="scard" data-act="act-focus" data-id="${st.id}"><div class="row1"><span class="grip" title="拖曳調整順序"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.2"/><circle cx="15" cy="6" r="1.2"/><circle cx="9" cy="12" r="1.2"/><circle cx="15" cy="12" r="1.2"/><circle cx="9" cy="18" r="1.2"/><circle cx="15" cy="18" r="1.2"/></svg></span><span class="cat-ic" style="--c:${r.color}">${ic(r.icon)}</span><h4>${esc(r.name)}</h4>
-        <span class="acts">${ll?`<a class="ibtn sm plain" href="${esc(r.url||gmap(r.lat,r.lng))}" target="_blank" rel="noopener" title="Google Maps">${ic('nav')}</a>`:''}<button class="ibtn sm plain" data-act="act-edit" data-id="${st.id}" title="修改實際時間／備註">${ic('pencil')}</button></span></div>
+      <div class="cwrap">${mvA}<div class="scard${r.must?' is-must':''}" data-act="act-focus" data-id="${st.id}"><div class="row1"><span class="grip" title="拖曳調整順序"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.2"/><circle cx="15" cy="6" r="1.2"/><circle cx="9" cy="12" r="1.2"/><circle cx="15" cy="12" r="1.2"/><circle cx="9" cy="18" r="1.2"/><circle cx="15" cy="18" r="1.2"/></svg></span><span class="cat-ic" style="--c:${r.color}">${ic(r.icon)}</span><h4>${esc(r.name)}</h4></div>
         ${st.anote?`<div class="note">${esc(st.anote)}</div>`:''}
-        ${st.act?'':`<div class="actbar"><button type="button" class="btn sm" data-act="act-set" data-v="y" data-id="${st.id}">${ic('check')}有去</button><button type="button" class="btn sm ghost" data-act="act-set" data-v="n" data-id="${st.id}">沒去</button></div>`}</div></div></li>`}).join('');
+        ${!st.act&&r.station?`<div class="sub stn">${ic('route')}${esc(r.station)}</div>`:''}
+        <div class="cfoot">${st.act?(r.station?`<span class="sub stn">${ic('route')}${esc(r.station)}</span>`:'<span></span>'):`<div class="actbar"><button type="button" class="btn sm" data-act="act-set" data-v="y" data-id="${st.id}">${ic('check')}有去</button><button type="button" class="btn sm ghost" data-act="act-set" data-v="n" data-id="${st.id}">沒去</button></div>`}<span class="acts">${ll?`<a class="ibtn sm plain" href="${esc(r.url||gmap(r.lat,r.lng))}" target="_blank" rel="noopener" title="Google Maps">${ic('nav')}</a>`:''}<button class="ibtn sm plain" data-act="act-edit" data-id="${st.id}" title="修改實際時間／備註">${ic('pencil')}</button></span></div></div></div></li>`}).join('');
   const skipHtml=skipped.length?`<div class="act-skip"><div class="cands-h"><b>沒去的 ${skipped.length}</b><span>計畫裡有、但這天沒去（或改到別天）</span></div>${skipped.map(st=>{const r=resolve(st);return st.movedTo!=null?`<div class="skip-row"><s>${esc(whenLabel(st)||'')} ${esc(r.name)}</s><span class="tag dash">改到 DAY ${st.movedTo+1}</span></div>`:`<div class="skip-row"><s>${esc(whenLabel(st)||'')} ${esc(r.name)}</s><button class="btn sm ghost" data-act="act-set" data-v="" data-id="${st.id}">改回來</button></div>`}).join('')}</div>`:'';
   return `
     ${rows?`<ol class="tl act-tl dz-list" data-dz="act">${rows}</ol>`:`<div class="empty">還沒有紀錄。<br>按「＋ 紀錄」寫下這天發生的事，例如幾點起床、在哪集合。</div>`}
