@@ -912,7 +912,15 @@ body.trip-loading::after{content:'載入旅程中…';position:fixed;inset:0;dis
 .day-panel{border:1.5px solid var(--ink);border-radius:0 18px 18px 18px;background:var(--paper);padding:16px}
 .day-panel .day-tabs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;margin:0 0 4px;scrollbar-width:none}
 .day-panel .day-tabs::-webkit-scrollbar{display:none}
-.day-panel .day-tabs{scroll-behavior:smooth}
+.day-panel .day-tabs{scroll-behavior:smooth;position:sticky;top:var(--head-h);z-index:20;background:var(--paper);margin:-16px -16px 4px;padding:12px 16px 10px;border-radius:0 18px 0 0}
+body.editing .day-panel .day-tabs{top:calc(var(--head-h) + 44px)}
+.day-panel .day-tabs.stuck{box-shadow:0 6px 10px -8px rgba(0,0,0,.25);border-radius:0}
+@media (min-width:1021px){.day-map-wrap{top:calc(var(--head-h) + 96px)!important}.day-map{height:min(560px,calc(100vh - var(--head-h) - 120px))!important}}
+@media (max-width:1020px){.day-panel .day-tabs{margin:-12px -12px 4px;padding:10px 12px 8px}}
+.stn{display:flex;align-items:center;gap:4px}.stn .i{width:13px;height:13px;color:var(--pop)}
+.stn-pick{display:inline-flex;align-items:center;gap:4px;height:34px;padding:0 4px 0 10px;border:1.3px solid var(--hair);border-radius:99px;background:var(--paper)}
+.stn-pick .i{width:15px;height:15px;color:var(--pop)}.stn-pick select{border:0;background:transparent;font:inherit;font-size:13px;color:var(--ink);padding:4px 2px;outline:none}
+.stn-pick.on{border-color:var(--ink);background:var(--sun)}
 .day-panel .day-tabs.fade-r{-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}
 .day-panel .day-tabs.fade-l{-webkit-mask-image:linear-gradient(90deg,transparent,#000 15%);mask-image:linear-gradient(90deg,transparent,#000 15%)}
 .day-panel .day-tabs.fade-l.fade-r{-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
@@ -1520,7 +1528,7 @@ const cat=id=>T().categories.find(c=>c.id===id)||{id:'_',name:'未分類',color:
 function resolve(st){
   const t=T();
   if(st.ref&&st.ref.startsWith('hotel:')){const h=t.hotels.find(x=>'hotel:'+x.id===st.ref);if(h)return{name:h.name,local:'住宿 · '+(h.address||''),lat:h.lat,lng:h.lng,color:'#FFD866',icon:'bed',home:true,cat:'住宿',note:''}}
-  if(st.ref){const s=t.spots.find(x=>x.id===st.ref);if(s){const c=cat(s.cat);return{name:s.name,local:s.local,lat:s.lat,lng:s.lng,color:c.color,icon:c.icon,cat:c.name,must:s.must,note:s.note,spot:s,url:s.url}}}
+  if(st.ref){const s=t.spots.find(x=>x.id===st.ref);if(s){const c=cat(s.cat);return{name:s.name,local:s.local,lat:s.lat,lng:s.lng,color:c.color,icon:c.icon,cat:c.name,must:s.must,note:s.note,spot:s,url:s.url,station:s.station}}}
   return{name:st.name||'（未命名地點）',local:'',lat:st.lat,lng:st.lng,color:'#3B3431',icon:'pin',cat:'自訂',note:'',url:st.url};
 }
 const SLOTS=[['morning','早上',420],['am','上午',570],['noon','中午',720],['pm','下午',870],['dusk','傍晚',1050],['night','晚上',1170],['late','深夜',1320]];
@@ -1915,7 +1923,7 @@ function renderDays(){
         <div class="row1"><span class="grip" title="拖曳調整順序"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.2"/><circle cx="15" cy="6" r="1.2"/><circle cx="9" cy="12" r="1.2"/><circle cx="15" cy="12" r="1.2"/><circle cx="9" cy="18" r="1.2"/><circle cx="15" cy="18" r="1.2"/></svg></span><span class="cat-ic" style="--c:${r.color};${r.home?'color:var(--ink)':''}">${ic(r.icon)}</span><h4>${esc(r.name)}</h4>${r.must?'<span class="tag">必去</span>':''}${st.movedTo!=null?`<span class="tag dash">改到 DAY ${st.movedTo+1}</span>`:''}
           <span class="acts"><button class="ibtn sm plain copy" data-act="copy-name" data-v="${esc(r.name)}" title="複製名稱">${ic('copy')}</button><a class="ibtn sm plain" href="${esc(r.url||(hasLL(r)?gmap(r.lat,r.lng):'#'))}" target="_blank" rel="noopener" title="Google Maps" data-stop>${ic('nav')}</a>
           </span></div>
-        ${r.local?`<div class="sub">${esc(r.local)}</div>`:''}
+        ${r.local?`<div class="sub">${esc(r.local)}</div>`:''}${r.station?`<div class="sub stn">${ic('route')}${esc(r.station)}</div>`:''}
         ${note?`<div class="note">${esc(note)}</div>`:''}
         ${edbar('stop-edit','stop-del',st.id,'',cand?'排時段':'編輯')}
       </div>`};
@@ -2126,11 +2134,12 @@ function renderSpots(){
   const t=T(),f=S.ui.spotCat||'all',q=(S.ui.q||'').trim().toLowerCase(),must=!!S.ui.must;
   const sched={};t.days.forEach((d,i)=>d.stops.forEach(s=>{if(s.ref){(sched[s.ref]=sched[s.ref]||new Set()).add(i+1)}}));
   const sc=multiCity()?(S.ui.spotCity||'all'):'all';
-  const list=t.spots.filter(s=>(sc==='all'||((spotCity(s)||{}).id===sc))&&(f==='all'||s.cat===f)&&(!must||s.must)&&(!q||(s.name+' '+(s.local||'')+' '+(s.note||'')).toLowerCase().includes(q)));
+  const stKey=x=>String(x.station||'').split(/[・\s]/)[0];const stations=[...new Set(t.spots.map(stKey).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'zh-Hant'));const sf=stations.includes(S.ui.spotStation)?S.ui.spotStation:'';
+  const list=t.spots.filter(s=>(!sf||stKey(s)===sf)&&(sc==='all'||((spotCity(s)||{}).id===sc))&&(f==='all'||s.cat===f)&&(!must||s.must)&&(!q||(s.name+' '+(s.local||'')+' '+(s.note||'')).toLowerCase().includes(q)));
   const chips=`<button class="chip ${f==='all'?'on':''}" data-act="cat-filter" data-id="all">全部 <small>${t.spots.length}</small></button>`+
     t.categories.map(c=>`<button class="chip ${f===c.id?'on':''}" style="--c:${c.color}" data-act="cat-filter" data-id="${c.id}"><span class="dot"></span>${esc(c.name)} <small>${t.spots.filter(s=>s.cat===c.id).length}</small></button>`).join('');
   const cards=list.map(s=>{const c=cat(s.cat),dz=sched[s.id]?[...sched[s.id]].sort():[];return `<article class="spot" style="--c:${c.color}">
-    <div class="spot-top"><span class="ci">${ic(c.icon)}</span><div style="min-width:0;flex:1"><h4>${esc(s.name)}</h4><div class="lc">${esc(s.local||'')}</div></div><button class="ibtn sm plain copy on-color" data-act="copy-name" data-v="${esc(s.name)}" title="複製名稱">${ic('copy')}</button>${s.must?'<span class="must">必去</span>':''}</div>
+    <div class="spot-top"><span class="ci">${ic(c.icon)}</span><div style="min-width:0;flex:1"><h4>${esc(s.name)}</h4><div class="lc">${esc(s.local||'')}</div>${s.station?`<div class="lc stn">${ic('route')}${esc(s.station)}</div>`:''}</div><button class="ibtn sm plain copy on-color" data-act="copy-name" data-v="${esc(s.name)}" title="複製名稱">${ic('copy')}</button>${s.must?'<span class="must">必去</span>':''}</div>
     <div class="spot-body">
       ${s.note?`<p class="note">${esc(s.note)}</p>`:''}
       <div class="meta"><span class="tag plain" style="border-color:${c.color};color:${c.color}">${esc(c.name)}</span>${dz.map(n=>`<span class="tag dash">DAY ${n}</span>`).join('')}${hasLL(s)?'':'<span class="tag ice">未設定座標</span>'}</div>
@@ -2140,9 +2149,11 @@ function renderSpots(){
       ${edbar('spot-edit','spot-del',s.id,`<button class="btn sm sun" data-act="spot-sched" data-id="${s.id}">${ic('plus')}排進行程</button>`)}
     </div></article>`}).join('');
   const cityBar=multiCity()?`<div class="spot-bar city-bar"><span class="flabel">城市</span><button class="chip ${sc==='all'?'on':''}" data-act="spot-city" data-id="all">全部</button>${t.cities.map(c=>`<button class="chip ${sc===c.id?'on':''}" data-act="spot-city" data-id="${c.id}">${ic('pin')}${esc(c.name)} <small>${t.spots.filter(s=>(spotCity(s)||{}).id===c.id).length}</small></button>`).join('')}</div>`:'';
-  $('#spotsBody').innerHTML=cityBar+`<div class="spot-bar">${chips}<button class="chip ${must?'on':''}" data-act="must-toggle">${ic('star')}必去</button></div>
+  $('#spotsBody').innerHTML=cityBar+`<div class="spot-bar">${chips}<button class="chip ${must?'on':''}" data-act="must-toggle">${ic('star')}必去</button>${stations.length?`<label class="stn-pick ${sf?'on':''}">${ic('route')}<select id="spotStation"><option value="">所有車站</option>${stations.map(x=>`<option value="${esc(x)}" ${x===sf?'selected':''}>${esc(x)}（${t.spots.filter(s=>stKey(s)===x).length}）</option>`).join('')}</select></label>`:''}</div>
     ${q?`<div class="q-note">${ic('search')}搜尋「${esc(S.ui.q)}」：${list.length} 個景點 <button class="btn sm" data-act="search-clear">清除</button></div>`:''}
+    ${sf?`<div class="q-note">${ic('route')}${esc(sf)}附近：${list.length} 個景點 <button class="btn sm" data-act="spot-station-clear">清除</button></div>`:''}
     ${cards?`<div class="spots">${cards}</div>`:`<div class="empty">沒有符合的景點${t.spots.length?'，換個篩選看看':'。打開編輯模式新增第一個吧'}。</div>`}`;
+  const ss=$('#spotStation');if(ss)ss.onchange=()=>{S.ui.spotStation=ss.value;save();renderSpots()};
 }
 
 /* ================= stay ================= */
@@ -2569,7 +2580,7 @@ function editCity(c){const t=T(),isNew=!c;c=c||{id:uid('c'),name:'',local:''};
       const pick=new Set(o.days||[]);T0.days.forEach((d,i)=>{if(pick.has(String(i)))d.city=c.id;else if(d.city===c.id)d.city=''})},
     onDelete:isNew||t.cities[0].id===c.id?null:()=>confirmBox(`刪除城市「${esc(c.name)}」？<br><small>原本排在這個城市的日子會改回 ${esc(t.cities[0].name)}，景點和行程不會被刪。</small>`,()=>{const T0=T();T0.cities=T0.cities.filter(x=>x.id!==c.id);T0.days.forEach(d=>{if(d.city===c.id)d.city=''});commit()},'刪除')});
 }
-const spotFields=()=>[{k:'url',label:'Google Maps 連結',full:1,ph:'貼上 Google Maps 分享的連結，會自動帶入座標'},{k:'name',label:'名稱',full:1,copy:1,moveTo:'local'},{k:'local',label:'當地名稱／地址',full:1,copy:1,moveTo:'name',up:1},{k:'cat',label:'類別',type:'select',opts:T().categories.map(c=>({v:c.id,l:c.name}))},{k:'must',label:'必去',type:'check',text:'標記為「必去」'},{k:'note',label:'備註／推薦理由',type:'textarea'},{k:'loc',label:'位置',type:'latlng'}];
+const spotFields=()=>[{k:'url',label:'Google Maps 連結',full:1,ph:'貼上 Google Maps 分享的連結，會自動帶入座標'},{k:'name',label:'名稱',full:1,copy:1,moveTo:'local'},{k:'local',label:'當地名稱／地址',full:1,copy:1,moveTo:'name',up:1},{k:'cat',label:'類別',type:'select',opts:T().categories.map(c=>({v:c.id,l:c.name}))},{k:'station',label:'最近車站',ph:'例如：祇園站・走路約3分'},{k:'must',label:'必去',type:'check',text:'標記為「必去」'},{k:'note',label:'備註／推薦理由',type:'textarea'},{k:'loc',label:'位置',type:'latlng'}];
 const stopFields=(dayI)=>{const t=T();return [
   {k:'day',label:'哪一天',type:'select',opts:t.days.map((d,i)=>({v:i,l:`DAY ${i+1} · ${md(dayDate(t,i))} ${d.title||''}`}))},
   {k:'tmode',label:'什麼時候去',type:'select',opts:[{v:'none',l:'先放著（候選）'},{v:'order',l:'排進行程，先不填時間（之後拖曳排順序）'},{v:'slot',l:'大概時段（上午／下午／晚上）'},{v:'exact',l:'精確時間'}]},
@@ -2596,7 +2607,7 @@ function editStop(st,dayI,forceNew){
 function delStop(id){const f=findStop(id);if(!f)return;const r=resolve(f.s);confirmBox(`從 DAY ${f.i+1} 移除「${esc(r.name)}」？<br><small>景點本身還會留在口袋名單。</small>`,()=>{const g=findStop(id);if(g){g.d.stops.splice(g.d.stops.indexOf(g.s),1);commit();toast('已移除停留點')}},'移除')}
 function editSpot(s){const t=T(),isNew=!s;s=s||{id:uid('s'),cat:S.ui.spotCat&&S.ui.spotCat!=='all'?S.ui.spotCat:(t.categories[0]||{}).id};
   openForm({title:isNew?'新增景點':'編輯景點',fields:spotFields(),data:s,onSave:o=>{if(!o.name){toast('請輸入名稱');return false}
-    const n={...s,name:o.name,local:o.local,cat:o.cat,must:o.must,note:o.note,url:o.url};if(num(o.lat)&&num(o.lng)){n.lat=o.lat;n.lng=o.lng}else{delete n.lat;delete n.lng}
+    const n={...s,name:o.name,local:o.local,cat:o.cat,must:o.must,note:o.note,url:o.url};if(o.station)n.station=o.station;else delete n.station;if(num(o.lat)&&num(o.lng)){n.lat=o.lat;n.lng=o.lng}else{delete n.lat;delete n.lng}
     const cur=T().spots.find(x=>x.id===s.id);if(cur)Object.assign(cur,n);else T().spots.push(n)},onDelete:isNew?null:()=>delSpot(s.id)})}
 /* 匯入景點：貼上 JSON 名單（通常由 Claude 研究後整理） */
 function importParse(txt){txt=String(txt||'').trim().replace(/^```(?:json)?\s*|\s*```$/g,'');
@@ -2614,7 +2625,7 @@ function importPlan(arr){const t=T(),norm=v=>String(v||'').trim().toLowerCase();
     const cq=norm(x.cat||x.category);let c=t.categories.find(c=>norm(c.id)===cq||norm(c.name)===cq)||newCats.find(c=>norm(c.name)===cq);
     if(!c&&cq&&isOwnerish()){c={id:uid('c'),name:String(x.cat||x.category).trim(),color:PALETTE[(t.categories.length+newCats.length)%PALETTE.length],icon:'pin'};newCats.push(c)}
     if(!c)c=t.categories[0]||{id:''};
-    const sp={id:uid('s'),name,local,cat:c.id,must:!!x.must,note:String(x.note||'').trim(),url:String(x.url||'').trim()};
+    const sp={id:uid('s'),name,local,cat:c.id,must:!!x.must,note:String(x.note||'').trim(),url:String(x.url||'').trim()};if(x.station)sp.station=String(x.station).trim();
     const la=+x.lat,ln=+x.lng;if(isFinite(la)&&isFinite(ln)&&x.lat!=null&&x.lng!=null&&Math.abs(la)<=90&&Math.abs(ln)<=180&&!(la===0&&ln===0)){sp.lat=la;sp.lng=ln}
     items.push(sp)});
   return{items,dup,newCats}}
@@ -2820,6 +2831,7 @@ const A={
  'flight-del':el=>confirmBox('確定刪除這張航班卡？',()=>{T().flights=T().flights.filter(x=>x.id!==el.dataset.id);commit()},'刪除'),
  'transfer-add':()=>editSimple('transfer','transfers',null,'接送／交通',{status:'待確認'}),'transfer-edit':el=>editSimple('transfer','transfers',T().transfers.find(x=>x.id===el.dataset.id),'接送／交通'),
  'transfer-del':el=>confirmBox('確定刪除？',()=>{T().transfers=T().transfers.filter(x=>x.id!==el.dataset.id);commit()},'刪除'),
+ 'spot-station-clear':()=>{S.ui.spotStation='';save();renderSpots()},
  'spot-add':()=>editSpot(null),'scroll-top':()=>scrollTo({top:0,behavior:'smooth'}),'scroll-bottom':()=>scrollTo({top:document.documentElement.scrollHeight,behavior:'smooth'}),'spot-import':()=>spotImport(),'spot-edit':el=>editSpot(T().spots.find(x=>x.id===el.dataset.id)),'spot-del':el=>delSpot(el.dataset.id),
  'spot-focus':el=>{const s=T().spots.find(x=>x.id===el.dataset.id);if(s){const h=new Set(S.ui.hiddenCats||[]);if(h.has(s.cat)){h.delete(s.cat);S.ui.hiddenCats=[...h];renderHeroMap()}focusHero(s.lat,s.lng)}},
  'spot-sched':el=>editStop({id:uid('st'),ref:el.dataset.id},S.ui.day||0,true),
