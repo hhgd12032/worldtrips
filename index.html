@@ -992,6 +992,12 @@ html.gf-lock,html.gf-lock body{overflow:hidden}
 .wxchip .wx{width:18px;height:18px}.wxchip b{color:var(--ink)}
 .w-hist .w-day .wd+.wx{margin-top:2px}
 input[type=date],input[type=time]{cursor:pointer}
+.move{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;margin:0 0 6px 2px;font-size:12.5px;color:var(--ink2)}
+.move .i{width:14px;height:14px;vertical-align:-2px;margin-right:4px;color:var(--pop)}
+.move .mv-t{display:inline-flex;align-items:center}
+.move .mv-link{display:inline-flex;align-items:center;color:var(--muted);text-decoration:none;font-size:12px}
+.move .mv-link .i{color:var(--muted);margin-right:2px}
+.cwrap{min-width:0;flex:1}
 .psum-tbl{font-size:13px}
 .psum-tbl .ph,.psum-tbl summary,.psum-tbl .pi,.psum-tbl .pt{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.2fr) minmax(0,1fr);gap:8px;align-items:center}
 .psum-tbl .ph{font-size:11.5px;color:var(--muted);padding:0 0 6px;border-bottom:1.3px solid var(--ink)}
@@ -1905,7 +1911,7 @@ function renderDays(){
   if(gv){$('#dayTable').innerHTML=renderDayTable();fixGridSticky($('#dayTable'));return}
   if(actMode()){const pl=actualList(day).map(st=>isLog(st)?logPlace(st):(st.act==='y'?resolve(st):null)).filter(r=>r&&hasLL(r));$('#dayHead').innerHTML=dayHeadHtml(i,pl);$('#dayLeft').innerHTML=renderActual(i);renderDayMap();return}
   const pts=[];let n=0,dist=0;
-  const card=(st,r,cand)=>{const note=st.note||r.note||'';return `<div class="scard ${cand?'cand':''}" data-act="stop-focus" data-id="${st.id}">
+  const card=(st,r,cand,mv)=>{const note=st.note||r.note||'';return `${mv||''}<div class="scard ${cand?'cand':''}" data-act="stop-focus" data-id="${st.id}">
         <div class="row1"><span class="grip" title="拖曳調整順序"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.2"/><circle cx="15" cy="6" r="1.2"/><circle cx="9" cy="12" r="1.2"/><circle cx="15" cy="12" r="1.2"/><circle cx="9" cy="18" r="1.2"/><circle cx="15" cy="18" r="1.2"/></svg></span><span class="cat-ic" style="--c:${r.color};${r.home?'color:var(--ink)':''}">${ic(r.icon)}</span><h4>${esc(r.name)}</h4>${r.must?'<span class="tag">必去</span>':''}${st.movedTo!=null?`<span class="tag dash">改到 DAY ${st.movedTo+1}</span>`:''}
           <span class="acts"><button class="ibtn sm plain copy" data-act="copy-name" data-v="${esc(r.name)}" title="複製名稱">${ic('copy')}</button><a class="ibtn sm plain" href="${esc(r.url||(hasLL(r)?gmap(r.lat,r.lng):'#'))}" target="_blank" rel="noopener" title="Google Maps" data-stop>${ic('nav')}</a>
           </span></div>
@@ -1914,12 +1920,12 @@ function renderDays(){
         ${edbar('stop-edit','stop-del',st.id,'',cand?'排時段':'編輯')}
       </div>`};
   let lastRank=-1;
-  const rows=stops.map(st=>{const r=resolve(st);let num='·';if(hasLL(r)){n++;num=n;if(pts.length)dist+=km(pts[pts.length-1],r);pts.push(r)}
+  let prevR=null;const rows=stops.map(st=>{const r=resolve(st);let num='·';const mv=moveHtml(st,prevR,r);if(hasLL(r)){n++;num=n;if(pts.length)dist+=km(pts[pts.length-1],r);pts.push(r);prevR=r}
     const lab=whenLabel(st),isSlot=!st.time,rk=stopRank(st),warn=hasWhen(st)&&rk<lastRank;if(hasWhen(st))lastRank=Math.max(lastRank,rk);
     return `<li class="stop${st.act==='n'?' skipped':''}" data-sid="${st.id}" style="--c:${r.color}">
       <div class="tm ${warn?'warn':''}" ${warn?'title="這個時間比上一站早，順序可能要再調整"':''}>${!lab?'<span class="nt">—</span>':isSlot?`<span class="slot">${esc(lab)}</span>`:esc(lab)}</div>
       <div class="rail"><span class="pin" style="${r.home?'color:var(--ink)':''}">${num}</span></div>
-      ${card(st,r,false)}</li>`}).join('');
+      <div class="cwrap">${card(st,r,false,mv)}</div></li>`}).join('');
   const candHtml=day.stops.some(s=>!s.log)?`<div class="cands" data-dz="cand"><div class="cands-h">${ic('pin')}<b>候選景點 ${cands.length}</b><span>長按（電腦直接拖）往上拉就能排進行程</span></div>
       <div class="cand-grid dz-list">${cands.map(st=>{const r=resolve(st);return `<div class="stop" data-sid="${st.id}" style="--c:${r.color}">${card(st,r,true)}</div>`}).join('')||'<div class="cand-empty">把行程拖到這裡可以改回候選</div>'}</div></div>`:'';
   const far=dist>15;
@@ -1946,6 +1952,10 @@ function dayHeadHtml(i,pts){
     </div>`;
 }
 
+function moveHtml(st,prev,r){if(!st.move&&!(prev&&hasLL(prev)&&r&&hasLL(r)))return '';
+  const link=prev&&hasLL(prev)&&r&&hasLL(r)?`<a href="https://www.google.com/maps/dir/?api=1&origin=${prev.lat},${prev.lng}&destination=${r.lat},${r.lng}&travelmode=transit" target="_blank" rel="noopener" class="mv-link">${ic('route')}${st.move?'':'查交通'}</a>`:'';
+  return `<div class="move">${st.move?`<span class="mv-t">${ic('swap')}${esc(st.move)}</span>`:''}${link}</div>`}
+
 /* ================= 實際行程 ================= */
 const isLog=st=>!!st.log;
 const rememberTime=v=>{if(v){S.ui.lastTime=v}};
@@ -1962,17 +1972,18 @@ function logPlace(st){if(st.ref&&st.ref!=='_none'&&st.ref!=='_custom'){const r=r
 function renderActual(i){
   const t=T(),day=t.days[i],ds=dayDate(t,i),plan=plannedList(day),list=actualList(day),skipped=plan.filter(st=>st.act==='n'),pending=plan.filter(st=>!st.act);
   let n=0;
+  let prevA=null;
   const rows=list.map(st=>{
-    if(isLog(st)){const pl=logPlace(st),ll=pl&&hasLL(pl);if(ll)n++;
+    if(isLog(st)){const pl=logPlace(st),ll=pl&&hasLL(pl);if(ll){n++;prevA=pl}
       return `<li class="stop alog" data-aid="${st.id}" data-sid="${st.id}" style="--c:${pl&&pl.color||'var(--muted)'}"><div class="tm">${st.at?esc(st.at)+lateTag(st.at,st.early):'<span class="nt">—</span>'}</div><div class="rail"><span class="pin lpin">${ll?n:'✎'}</span></div>
         <div class="scard" data-act="act-log" data-id="${st.id}"><div class="row1"><span class="grip" title="拖曳調整順序"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.2"/><circle cx="15" cy="6" r="1.2"/><circle cx="9" cy="12" r="1.2"/><circle cx="15" cy="12" r="1.2"/><circle cx="9" cy="18" r="1.2"/><circle cx="15" cy="18" r="1.2"/></svg></span>${pl&&pl.name?`<span class="cat-ic" style="--c:${pl.color||'#3B3431'}">${ic(pl.icon||'pin')}</span><h4>${esc(pl.name)}</h4>${st.from?`<span class="tag dash">從 DAY ${(findStop(st.from)||{i:-1}).i+1} 搬來</span>`:''}`:`<h4 class="ltext">${esc(st.text||'')}</h4>`}<span class="acts">${ll?`<a class="ibtn sm plain" href="${esc(pl.url||gmap(pl.lat,pl.lng))}" target="_blank" rel="noopener" title="Google Maps">${ic('nav')}</a>`:''}<button class="ibtn sm plain" data-act="act-log" data-id="${st.id}" title="編輯">${ic('pencil')}</button></span></div>${pl&&pl.name&&st.text?`<div class="note ltext">${esc(st.text)}</div>`:''}</div></li>`}
-    const r=resolve(st),ll=hasLL(r);if(ll)n++;const pt=whenLabel(st),moved=st.at&&st.at!==st.time;
+    const r=resolve(st),ll=hasLL(r),mvA=moveHtml(st,prevA,r);if(ll){n++;prevA=r}const pt=whenLabel(st),moved=st.at&&st.at!==st.time;
     return `<li class="stop ${st.act==='y'?'done':'pending'}" data-aid="${st.id}" data-sid="${st.id}" style="--c:${r.color}"><div class="tm">${st.at?`${esc(st.at)}${lateTag(st.at,st.early)}${moved&&pt?`<s>${esc(pt)}</s>`:''}`:pt?(st.time?esc(pt):`<span class="slot">${esc(pt)}</span>`):'<span class="nt">—</span>'}</div>
       <div class="rail"><span class="pin" style="${r.home?'color:var(--ink)':''}">${ll?n:'·'}</span></div>
-      <div class="scard" data-act="act-focus" data-id="${st.id}"><div class="row1"><span class="grip" title="拖曳調整順序"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.2"/><circle cx="15" cy="6" r="1.2"/><circle cx="9" cy="12" r="1.2"/><circle cx="15" cy="12" r="1.2"/><circle cx="9" cy="18" r="1.2"/><circle cx="15" cy="18" r="1.2"/></svg></span><span class="cat-ic" style="--c:${r.color}">${ic(r.icon)}</span><h4>${esc(r.name)}</h4>
+      <div class="cwrap">${mvA}<div class="scard" data-act="act-focus" data-id="${st.id}"><div class="row1"><span class="grip" title="拖曳調整順序"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.2"/><circle cx="15" cy="6" r="1.2"/><circle cx="9" cy="12" r="1.2"/><circle cx="15" cy="12" r="1.2"/><circle cx="9" cy="18" r="1.2"/><circle cx="15" cy="18" r="1.2"/></svg></span><span class="cat-ic" style="--c:${r.color}">${ic(r.icon)}</span><h4>${esc(r.name)}</h4>
         <span class="acts">${ll?`<a class="ibtn sm plain" href="${esc(r.url||gmap(r.lat,r.lng))}" target="_blank" rel="noopener" title="Google Maps">${ic('nav')}</a>`:''}<button class="ibtn sm plain" data-act="act-edit" data-id="${st.id}" title="修改實際時間／備註">${ic('pencil')}</button></span></div>
         ${st.anote?`<div class="note">${esc(st.anote)}</div>`:''}
-        ${st.act?'':`<div class="actbar"><button type="button" class="btn sm" data-act="act-set" data-v="y" data-id="${st.id}">${ic('check')}有去</button><button type="button" class="btn sm ghost" data-act="act-set" data-v="n" data-id="${st.id}">沒去</button></div>`}</div></li>`}).join('');
+        ${st.act?'':`<div class="actbar"><button type="button" class="btn sm" data-act="act-set" data-v="y" data-id="${st.id}">${ic('check')}有去</button><button type="button" class="btn sm ghost" data-act="act-set" data-v="n" data-id="${st.id}">沒去</button></div>`}</div></div></li>`}).join('');
   const skipHtml=skipped.length?`<div class="act-skip"><div class="cands-h"><b>沒去的 ${skipped.length}</b><span>計畫裡有、但這天沒去（或改到別天）</span></div>${skipped.map(st=>{const r=resolve(st);return st.movedTo!=null?`<div class="skip-row"><s>${esc(whenLabel(st)||'')} ${esc(r.name)}</s><span class="tag dash">改到 DAY ${st.movedTo+1}</span></div>`:`<div class="skip-row"><s>${esc(whenLabel(st)||'')} ${esc(r.name)}</s><button class="btn sm ghost" data-act="act-set" data-v="" data-id="${st.id}">改回來</button></div>`}).join('')}</div>`:'';
   return `
     ${rows?`<ol class="tl act-tl dz-list" data-dz="act">${rows}</ol>`:`<div class="empty">還沒有紀錄。<br>按「＋ 紀錄」寫下這天發生的事，例如幾點起床、在哪集合。</div>`}
@@ -2565,6 +2576,7 @@ const stopFields=(dayI)=>{const t=T();return [
   {k:'slot',label:'時段',type:'select',opts:SLOTS.map(s=>({v:s[0],l:s[1]})),when:{k:'tmode',eq:'slot'}},{k:'time',label:'時間',type:'time',when:{k:'tmode',eq:'exact'}},
   {k:'ref',label:'地點',type:'select',full:1,opts:[{v:'_custom',l:'✎ 自訂地點（不在口袋名單）'},...(t.hotels.length?[{group:'住宿',opts:t.hotels.map(h=>({v:'hotel:'+h.id,l:h.name}))}]:[]),...t.categories.map(c=>({group:c.name,opts:t.spots.filter(s=>s.cat===c.id).map(s=>({v:s.id,l:s.name}))})).filter(g=>g.opts.length)]},
   {k:'url',label:'Google Maps 連結（選填）',full:1,ph:'貼上 Google Maps 分享的連結，會自動帶入名稱和位置',when:{k:'ref',eq:'_custom'}},{k:'name',label:'自訂地點名稱',full:1,when:{k:'ref',eq:'_custom'}},
+  {k:'move',label:'怎麼去（選填，例如：空港線 祇園→天神 2站・約5分）',full:1},
   {k:'note',label:'這一站的備註（選填，會蓋過景點預設說明）',type:'textarea'},
   {k:'loc',label:'地點座標（貼連結會自動帶入，也可以在地圖上點）',type:'latlng',when:{k:'ref',eq:'_custom'}}]};
 const findStop=id=>{for(const[i,d]of T().days.entries()){const s=d.stops.find(x=>x.id===id);if(s)return{s,d,i}}return null};
@@ -2572,7 +2584,7 @@ function editStop(st,dayI,forceNew){
   const t=T(),isNew=!st||!!forceNew;st=st||{id:uid('st'),time:'',ref:t.spots[0]?t.spots[0].id:'_custom'};
   const data={...st,time:st.time||S.ui.lastTime||'',day:dayI,ref:st.ref||'_custom',tmode:st.time?'exact':slotOf(st.slot)?'slot':st.planned?'order':'none',slot:st.slot||'am'};
   openForm({title:forceNew?'排進行程':isNew?'新增停留點':'編輯停留點',fields:stopFields(dayI),data,
-    onSave:o=>{const n={id:st.id,note:o.note};['act','at','anote','movedTo','early'].forEach(k=>{if(st[k]!=null)n[k]=st[k]});if(o.tmode==='exact'&&o.time){n.time=o.time;rememberTime(o.time)}else if(o.tmode==='slot')n.slot=o.slot;if(o.tmode!=='none')n.planned=true;if(o.ref==='_custom'){if(!o.name){toast('請輸入地點名稱');return false}n.name=o.name;if(o.url)n.url=o.url;if(num(o.lat)&&num(o.lng)){n.lat=o.lat;n.lng=o.lng}}else n.ref=o.ref;
+    onSave:o=>{const n={id:st.id,note:o.note};if(o.move)n.move=o.move;['act','at','anote','movedTo','early'].forEach(k=>{if(st[k]!=null)n[k]=st[k]});if(o.tmode==='exact'&&o.time){n.time=o.time;rememberTime(o.time)}else if(o.tmode==='slot')n.slot=o.slot;if(o.tmode!=='none')n.planned=true;if(o.ref==='_custom'){if(!o.name){toast('請輸入地點名稱');return false}n.name=o.name;if(o.url)n.url=o.url;if(num(o.lat)&&num(o.lng)){n.lat=o.lat;n.lng=o.lng}}else n.ref=o.ref;
       const D=T().days[+o.day],f=isNew?null:findStop(st.id);
       if(f&&f.d===D&&(!D.manual||(stopRank(f.s)===stopRank(n)))){D.stops[D.stops.indexOf(f.s)]=n}
       else{if(f)f.d.stops.splice(f.d.stops.indexOf(f.s),1);
