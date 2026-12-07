@@ -1003,6 +1003,7 @@ input[type=date],input[type=time]{cursor:pointer}
 .move{display:block;margin:0 0 6px 2px;font-size:12.5px;line-height:1.55;color:var(--ink2)}
 .move .i{width:14px;height:14px;vertical-align:-2px;margin-right:4px;color:var(--pop)}
 .move .mv-t{display:inline}
+.move .mv-nb{white-space:nowrap}
 .move .mv-link{display:inline-block;white-space:nowrap;color:var(--muted);text-decoration:none;font-size:12px;margin-left:2px}
 .move .mv-link .i{color:var(--muted);margin-right:2px}
 .cwrap{min-width:0;flex:1}
@@ -1967,7 +1968,8 @@ function dayHeadHtml(i,pts){
 
 function moveHtml(st,prev,r){if(!st.move&&!(prev&&hasLL(prev)&&r&&hasLL(r)))return '';
   const link=prev&&hasLL(prev)&&r&&hasLL(r)?`<a href="https://www.google.com/maps/dir/?api=1&origin=${prev.lat},${prev.lng}&destination=${r.lat},${r.lng}&travelmode=transit" target="_blank" rel="noopener" class="mv-link">${ic('route')}${st.move?'':'查交通'}</a>`:'';
-  return `<div class="move">${st.move?`${ic('swap')}<span class="mv-t">${esc(st.move)}</span> `:''}${link}</div>`}
+  const mt=String(st.move||''),cut=Math.max(0,mt.length-3);
+  return `<div class="move">${mt?`${ic('swap')}<span class="mv-t">${esc(mt.slice(0,cut))}<span class="mv-nb">${esc(mt.slice(cut))} ${link}</span></span>`:link}</div>`}
 
 /* ================= 實際行程 ================= */
 const isLog=st=>!!st.log;
