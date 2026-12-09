@@ -2361,7 +2361,7 @@ function renderSplit(){
       ${gOrder.map(k=>{const g=groups[k],ok=k||'未分類';return `<details data-k="${esc(ok)}"${(ui.sumOpen||[]).includes(ok)?' open':''}><summary><span><b>${k?esc(k):'未分類'}</b><small>${g.items.length} 筆</small></span><span class="mono">${colLoc(g.loc)}</span><span class="mono strong">${money(g.home,cur.home)}</span></summary>
         ${g.items.sort((a,b)=>(a.e.date||'').localeCompare(b.e.date||'')||(a.e.ts||0)-(b.e.ts||0)).map(({e,v})=>`<div class="pi"><span>${e.date?md(e.date):''} ${esc(e.item)}${isSolo(e)?'':`<small>${(e.shares||[]).length}人分</small>`}</span><span class="mono">${money(v,e.cur)}</span><span class="mono">${money(twd(v,e.cur),cur.home)}</span></div>`).join('')}</details>`}).join('')}
       <div class="pt"><span>總計</span><span class="mono">${colLoc(gLoc)}</span><span class="mono">${money(grand,cur.home)}</span></div></div>
-      <div class="hint" style="margin-top:8px">${sumWho==='all'?'全部旅伴的花費加總。':'分帳的項目按分攤人數平均，個人支出全額計入。'}${cur.local}以 1 ${cur.home} = ${cur.rate} ${cur.local} 換算。點類型可展開明細，存成圖片時只會帶入展開的類型。</div>
+      <div class="hint" style="margin-top:8px">${sumWho==='all'?'全部旅伴的花費加總。':'分帳的項目按分攤人數平均，個人支出全額計入。'}${cur.local}以 1 ${cur.home} = ${cur.rate} ${cur.local} 換算。</div>
       <div class="ledger-tools"><button class="btn sm" data-act="exp-img" data-id="${sumWho}">${ic('download')}存成圖片</button><button class="btn sm" data-act="exp-xlsx">${ic('file')}下載 Excel</button></div>`:'<div class="hint">還沒有可以統計的支出。</div>'}
     </div></div>`;
   const hasLive=t.expenses.some(e=>!e.settled&&!isSolo(e));
