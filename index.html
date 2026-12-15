@@ -591,15 +591,11 @@ body.tabs .sec[data-view]:not([data-view="overview"]).show{padding-top:22px}
 @keyframes hop{0%{transform:translateY(10px) scale(.7);opacity:0}100%{transform:none;opacity:1}}
 
 /* avatar styles */
+.cat-sync{display:flex;gap:10px;align-items:flex-start;margin-top:10px;padding:10px 12px;border:1.3px solid var(--hair);border-radius:14px;background:var(--paper);cursor:pointer}.cat-sync input{margin-top:3px;accent-color:var(--ink)}.cat-sync b{display:block;font-size:13px}.cat-sync small{font-size:11px;color:var(--muted)}
 .ava.st-geo,.ava.st-pixel,.ava.st-paper{border:0;background:transparent!important;overflow:visible;border-radius:0}
 .ava.st-geo svg,.ava.st-pixel svg,.ava.st-paper svg{width:100%!important;height:100%!important}
 .pick:has(button.on) button:not(.on) .ava{opacity:.45;filter:grayscale(.7)}
 .pick button.on .ava.st-pixel svg g{fill:var(--bg)}
-.ava.st-flat{border-color:transparent}
-.ava.st-sticker{border:0;overflow:visible;background:transparent!important}
-.ava.st-sticker svg{width:52px;height:52px;margin-top:0}
-.ava.sm.st-sticker svg{width:26px;height:26px}
-.animals button .ava.st-sticker svg{width:46px;height:46px}
 .ava-styles{display:grid;gap:8px}
 .ava-styles .ava{width:38px;height:38px}.ava-styles .ava svg{width:34px;height:34px}
 
@@ -701,7 +697,6 @@ body.typing .tabbar{display:none}
 /* avatars always centered */
 .ava{display:inline-grid;place-items:center;padding:0;line-height:0}
 .ava svg{display:block;width:92%!important;height:92%!important;margin:0!important}
-.ava.st-sticker svg{width:112%!important;height:112%!important}
 .ava.sm{width:24px;height:24px}
 .chip .ava.sm,.pick .ava.sm{margin:-3px 0}
 
@@ -1195,7 +1190,7 @@ window.TRIP_SEED = {
     "id": "hanoi-2026",
     "isSample": true,
     "theme": "mango",
-    "avaStyle": "sticker",
+    "avaStyle": "paper",
     "name": "河內冬日小旅行",
     "city": "河內",
     "cityLocal": "Hà Nội",
@@ -1478,25 +1473,8 @@ const ANIMALS={
  meerkat:{n:'狐獴',bg:'#F5EAD6',d:`<ellipse cx="9.6" cy="23" rx="2.4" ry="2.8" fill="#C9A577"/><ellipse cx="38.4" cy="23" rx="2.4" ry="2.8" fill="#C9A577"/><path d="M40 37c3.6.6 5.6-1.6 5.6-5.2" fill="none" stroke="#C9A577" stroke-width="2.4"/>${mochi('#D8B98C')}<ellipse cx="24" cy="35" rx="8.6" ry="5" fill="#F3E2C4" stroke="none"/><ellipse cx="18.8" cy="27" rx="3" ry="3.6" transform="rotate(20 18.8 27)" fill="#8C6A4E" stroke="none"/><ellipse cx="29.2" cy="27" rx="3" ry="3.6" transform="rotate(-20 29.2 27)" fill="#8C6A4E" stroke="none"/><circle cx="19" cy="27" r="1.4" fill="${AK}" stroke="none"/><circle cx="29" cy="27" r="1.4" fill="${AK}" stroke="none"/><circle cx="19.5" cy="26.4" r=".5" fill="#fff" stroke="none"/><circle cx="29.5" cy="26.4" r=".5" fill="#fff" stroke="none"/><ellipse cx="24" cy="30.8" rx="1.6" ry="1.1" fill="${AK}" stroke="none"/>${smile(32)}<ellipse cx="20.6" cy="35.4" rx="2" ry="1.5" fill="#C9A577"/><ellipse cx="27.4" cy="35.4" rx="2" ry="1.5" fill="#C9A577"/>${paws('#C9A577')}`},
  tit:{n:'長尾山雀',bg:'#EEF1F5',d:`<path d="M36.4 30.6l11.4 4.6-1.2 2.8-11.2-2.4z" fill="#4A4545"/>${mochi('#fff')}<ellipse cx="11.6" cy="34" rx="4" ry="3" fill="#F6C9C9" stroke="none"/><ellipse cx="36.4" cy="34" rx="4" ry="3" fill="#F6C9C9" stroke="none"/><path d="M34.6 24.6c3.2 1.6 4.8 5.4 4.2 9-2.6-1-4.6-4.2-4.2-9z" fill="#6B6460"/><path d="M10.4 21.6q4.4-3.2 8.8-1.2M37.6 21.6q-4.4-3.2-8.8-1.2" fill="none" stroke-width="2"/><path d="M19.6 41v2.2M28.4 41v2.2" fill="none" stroke-width="1.3"/>${bean(26.5,19.5,28.5)}${blush(30.6,16,32)}<path d="M23 29.4h2l-1 1.2z" fill="${AK}"/>`}
 };
-const AVA_STYLES=[{id:'outline',n:'描邊插畫',d:'目前版本：粗描邊＋填色'},{id:'flat',n:'扁平瞇眼',d:'無描邊色塊、笑瞇瞇的眼睛'},{id:'line',n:'單線手繪',d:'只留線條，底色當填色'},{id:'sticker',n:'白邊貼紙',d:'白色外框＋陰影，像貼紙'},{id:'geo',n:'幾何積木',d:'俐落色塊、方形眼，透明底'},{id:'pixel',n:'像素點陣',d:'復古遊戲格子＋深色外框，透明底'},{id:'paper',n:'剪紙拼貼',d:'手剪邊緣＋紙片陰影，透明底'}];
-function animalSvg(k,st){
-  if(['geo','pixel','paper'].includes(st))return ava2(k,st);
-  const a=ANIMALS[k]||ANIMALS.cat;let d=a.d,g=`stroke="${AK}" stroke-width="1.6"`,vb='0 0 48 48',pre='';
-  if(st==='flat'){
-    d=d.replace(/<circle [^>]*r="\.7"[^>]*\/>/g,'')
-       .replace(/<circle cx="([\d.]+)" cy="([\d.]+)" r="2\.2" fill="#3B3431" stroke="none"\/>/g,(m,x,y)=>`<path d="M${(+x-2.4).toFixed(1)} ${(+y+.8).toFixed(1)}q2.4-2.9 4.8 0" fill="none" stroke="${AK}" stroke-width="1.6"/>`)
-       .replace(/fill="none"(?![^>]*stroke=)/g,`fill="none" stroke="${AK}"`);
-    g='stroke="none"';
-  }else if(st==='line'){
-    d=d.replace(/<(\w+)([^>]*?)\/>/g,(m,tag,at)=>/stroke="none"/.test(at)||/fill="none"/.test(at)?m:`<${tag}${at.replace(/fill="[^"]*"/,`fill="${a.bg}"`)}/>`);
-    g=`stroke="${AK}" stroke-width="1.4"`;
-  }else if(st==='sticker'){
-    const under=d.replace(/<circle [^>]*r="\.7"[^>]*\/>/g,'').replace(/fill="[^"]*"/g,'fill="#fff"').replace(/ stroke="none"/g,'').replace(/stroke-width="[^"]*"/g,'');
-    pre=`<g transform="translate(1.2 1.6)" opacity=".22" stroke="${AK}" stroke-width="6" fill="${AK}">${under.replace(/fill="#fff"/g,`fill="${AK}"`)}</g><g stroke="#fff" stroke-width="6">${under}</g>`;
-    vb='-4 -4 56 56';
-  }
-  return `<svg viewBox="${vb}" aria-hidden="true">${pre}<g ${g} stroke-linejoin="round" stroke-linecap="round">${d}</g></svg>`;
-}
+const AVA_STYLES=[{id:'paper',n:'剪紙拼貼',d:'手剪邊緣＋紙片陰影，透明底'},{id:'geo',n:'幾何積木',d:'俐落色塊、方形眼，透明底'},{id:'pixel',n:'像素點陣',d:'復古遊戲格子＋深色外框，透明底'}];
+function animalSvg(k,st){return ava2(k,['geo','pixel','paper'].includes(st)?st:'paper')}
 const AVA2_SPEC=(()=>{const K='#3B3431',W='#FFFFFF',B='#F5A3AE';
 const tri=(m,i)=>[['p',[[13,31],[16,9],[29,20]],m],['p',[[51,31],[48,9],[35,20]],m],['p',[[17,25],[18,15],[25,21]],i],['p',[[47,25],[46,15],[39,21]],i]];
 const rnd=(m,i,r=8,x=16,y=21)=>[['c',x,y,r,m],['c',64-x,y,r,m],['c',x,y,r/2,i],['c',64-x,y,r/2,i]];
@@ -1573,8 +1551,8 @@ if(st==='geo'){
   out=`<svg viewBox="-1.5 -1.5 17 17" shape-rendering="crispEdges" aria-hidden="true"><g fill="#3A2E28">${o}</g>${c}</svg>`;
 }
 return AVA2_CACHE[key]=out}
-let AVA_STYLE='outline';
-const avaHtml=(k,cls='',st)=>{const a=ANIMALS[k]||ANIMALS.cat;st=st||AVA_STYLE;return `<span class="ava ${cls} st-${st}" style="background:${st==='sticker'||['geo','pixel','paper'].includes(st)?'transparent':a.bg}">${animalSvg(k,st)}</span>`};
+let AVA_STYLE='paper';
+const avaHtml=(k,cls='',st)=>{st=st||AVA_STYLE;if(!['geo','pixel','paper'].includes(st))st='paper';return `<span class="ava ${cls} st-${st}" style="background:transparent">${animalSvg(k,st)}</span>`};
 
 const edbar=(ea,da,id,extra='',el='編輯')=>`<div class="edbar edit-only">${extra}<button class="btn sm" data-act="${ea}" data-id="${id}">${ic('pencil')}${el}</button><button class="btn sm danger" data-act="${da}" data-id="${id}">${ic('trash')}刪除</button></div>`;
 const ic=(n,c='')=>`<svg class="i ${c}" viewBox="0 0 24 24">${IC[n]||IC.pin}</svg>`;
@@ -1623,7 +1601,9 @@ function syncDays(t){
 }
 const dayDate=(t,i)=>addDays(t.start,i);
 const fgOn=h=>{const m=String(h||'').trim().match(/^#?([0-9a-f]{3}|[0-9a-f]{6})$/i);if(!m)return '#fff';let x=m[1];if(x.length===3)x=x.split('').map(c=>c+c).join('');const f=i=>{const v=parseInt(x.substr(i,2),16)/255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4};const L=.2126*f(0)+.7152*f(2)+.0722*f(4);return 1.05/(L+.05)<3?'#2B2A28':'#fff'};
-const cat=id=>T().categories.find(c=>c.id===id)||{id:'_',name:'未分類',color:'#7D665D',icon:'pin'};
+const CAT_PAL={peach:['#374375','#F3B6C4','#F5CF5B','#8C93C9','#C25B78','#C9CCEC','#E0A93A','#6E5A8E'],marigold:['#2E5566','#F4A258','#708C69','#8FC3B8','#B8642A','#FBD39A','#A9BD8E','#46808F'],citrus:['#2F8F8F','#EEC824','#6A961F','#A0DFDF','#E39B2E','#4E7510','#F2DC99','#7FB8B0'],mono:['#1C1C1C','#E6F55A','#6E6E69','#BDBDB6','#444442','#C9D94A','#E2E2DE','#8F8F88'],amber:['#2B2A28','#F2B705','#77736B','#C9A86A','#D98E04','#B3AEA5','#F7D772','#4A4844']};
+const catsV=()=>{const t=T(),p=t.catTheme!==false&&CAT_PAL[t.theme||'mango'];return p?t.categories.map((c,i)=>({...c,color:p[i%p.length]})):t.categories};
+const cat=id=>catsV().find(c=>c.id===id)||{id:'_',name:'未分類',color:'#7D665D',icon:'pin'};
 function resolve(st){
   const t=T();
   if(st.ref&&st.ref.startsWith('hotel:')){const h=t.hotels.find(x=>'hotel:'+x.id===st.ref);if(h)return{name:h.name,local:'住宿 · '+(h.address||''),lat:h.lat,lng:h.lng,color:'#FFD866',icon:'bed',home:true,cat:'住宿',note:''}}
@@ -1655,7 +1635,7 @@ const FB_SDK='https://www.gstatic.com/firebasejs/10.12.2/';
 const qsTrip=new URLSearchParams(location.search).get('t');
 const CLOUD={on:!!CFG,ready:false,user:null,tripId:null,ownerUid:null,owner:true,db:null,known:{},knownMeta:null,cache:{},loaded:new Set(),metaLoaded:false,status:CFG?'connecting':'local',myTrips:null,missing:false};
 const COLS=['spots','stops','days','flights','transfers','hotels','todoGroups','todos','expenses','members'];
-const META_KEYS=['name','city','cityLocal','country','eyebrow','greeting','start','end','center','zoom','currency','climateNote','theme','avaStyle','categories','isSample','cities','resolver','expCats'];
+const META_KEYS=['name','city','cityLocal','country','eyebrow','greeting','start','end','center','zoom','currency','climateNote','theme','catTheme','avaStyle','categories','isSample','cities','resolver','expCats'];
 const stable=v=>{if(Array.isArray(v))return '['+v.map(stable).join(',')+']';if(v&&typeof v==='object')return '{'+Object.keys(v).filter(k=>v[k]!==undefined).sort().map(k=>JSON.stringify(k)+':'+stable(v[k])).join(',')+'}';return JSON.stringify(v===undefined?null:v)};
 const cleanObj=o=>JSON.parse(JSON.stringify(o));
 const isOwnerUser=()=>!!(CLOUD.user&&!CLOUD.user.isAnonymous);
@@ -1807,7 +1787,7 @@ function renderHeroMap(){
   t.hotels.forEach(h=>{if(!hasLL(h))return;L.marker([h.lat,h.lng],{icon:mkIcon('#FFD866',ic('bed'),'home big'),zIndexOffset:500}).bindPopup(popHtml({name:h.name,local:h.address,lat:h.lat,lng:h.lng,cat:'住宿'})).addTo(heroLayer)});
   $('#heroMapLabel').textContent=(t.cityLocal||t.city||'CITY').toUpperCase()+' · MAP';
   const cj=$('#cityJump');if(cj)cj.innerHTML=multiCity()?t.cities.map(c=>`<button class="chip" data-act="city-jump" data-id="${c.id}">${ic('pin')}${esc(c.name)}</button>`).join(''):'';
-  $('#heroLegend').innerHTML=t.categories.map(c=>`<button class="chip ${hidden.has(c.id)?'off':''}" style="--c:${c.color};--cfg:${fgOn(c.color)}" data-act="legend" data-id="${c.id}"><span class="dot"></span>${esc(c.name)}</button>`).join('');
+  $('#heroLegend').innerHTML=catsV().map(c=>`<button class="chip ${hidden.has(c.id)?'off':''}" style="--c:${c.color};--cfg:${fgOn(c.color)}" data-act="legend" data-id="${c.id}"><span class="dot"></span>${esc(c.name)}</button>`).join('');
 }
 function focusHero(lat,lng){if(!heroMap)return;if(!mapOpen('hero'))setMap('hero',true);if(layout()==='tabs'){if(S.ui.view!=='overview')location.hash='#overview';else window.scrollTo({top:0,behavior:'smooth'})}else document.getElementById('overview').scrollIntoView({behavior:'smooth'});setTimeout(()=>{heroMap.flyTo([lat,lng],16,{duration:.8});heroLayer.eachLayer(l=>{const p=l.getLatLng();if(Math.abs(p.lat-lat)<1e-6&&Math.abs(p.lng-lng)<1e-6)setTimeout(()=>l.openPopup(),850)})},350)}
 
@@ -2236,7 +2216,7 @@ function renderSpots(){
   const stKey=x=>String(x.station||'').split(/[・\s]/)[0];const stations=[...new Set(t.spots.map(stKey).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'zh-Hant'));const sf=stations.includes(S.ui.spotStation)?S.ui.spotStation:'';
   const list=t.spots.filter(s=>(!sf||stKey(s)===sf)&&(sc==='all'||((spotCity(s)||{}).id===sc))&&(f==='all'||s.cat===f)&&(!must||s.must)&&(!q||(s.name+' '+(s.local||'')+' '+(s.note||'')).toLowerCase().includes(q)));
   const chips=`<button class="chip ${f==='all'?'on':''}" data-act="cat-filter" data-id="all">全部 <small>${t.spots.length}</small></button>`+
-    t.categories.map(c=>`<button class="chip ${f===c.id?'on':''}" style="--c:${c.color};--cfg:${fgOn(c.color)}" data-act="cat-filter" data-id="${c.id}"><span class="dot"></span>${esc(c.name)} <small>${t.spots.filter(s=>s.cat===c.id).length}</small></button>`).join('');
+    catsV().map(c=>`<button class="chip ${f===c.id?'on':''}" style="--c:${c.color};--cfg:${fgOn(c.color)}" data-act="cat-filter" data-id="${c.id}"><span class="dot"></span>${esc(c.name)} <small>${t.spots.filter(s=>s.cat===c.id).length}</small></button>`).join('');
   const cards=list.map(s=>{const c=cat(s.cat),dz=sched[s.id]?[...sched[s.id]].sort():[];return `<article class="spot" style="--c:${c.color};--cfg:${fgOn(c.color)}">
     <div class="spot-top"><span class="ci">${ic(c.icon)}</span><div style="min-width:0;flex:1"><h4>${esc(s.name)}</h4><div class="lc">${esc(s.local||'')}</div>${s.station?`<div class="lc stn">${ic('route')}${esc(s.station)}</div>`:''}</div><button class="ibtn sm plain copy on-color" data-act="copy-name" data-v="${esc(s.name)}" title="複製名稱">${ic('copy')}</button>${s.must?'<span class="must">必去</span>':''}</div>
     <div class="spot-body">
@@ -2524,7 +2504,7 @@ function syncTripFromFlight(f){
 }
 
 /* ================= theme & layout ================= */
-function applyTheme(){AVA_STYLE=T().avaStyle||'outline';const th=T().theme||'mango';document.documentElement.dataset.theme=th;
+function applyTheme(){AVA_STYLE=['geo','pixel','paper'].includes(T().avaStyle)?T().avaStyle:'paper';const th=T().theme||'mango';document.documentElement.dataset.theme=th;
   setTimeout(()=>{const m=document.querySelector('meta[name=theme-color]');if(m)m.content=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()},0)}
 const VIEWS=['overview','days','spots','stay','todo','split'];
 const layout=()=>S.ui.layout||'tabs';
@@ -2825,7 +2805,8 @@ function editTrip(isNew){
 }
 
 /* ================= drawer (後台) ================= */
-function renderDrawer(){
+function renderDrawer(){const b=$('#drawer .dr-body'),y=b?b.scrollTop:0;_renderDrawer();const n=$('#drawer .dr-body');if(n&&y)n.scrollTop=y}
+function _renderDrawer(){
   const t=T();
   $('#drawer').innerHTML=`<div class="dr-head"><h3>Trip Desk</h3><span class="mono" style="font-size:11px;color:var(--muted)">後台</span><button class="ibtn" data-act="close-drawer">${ic('x')}</button></div>
   <div class="dr-body">
@@ -2839,8 +2820,9 @@ function renderDrawer(){
     <div class="dr-sec"><h4><span class="mono">02</span>配色與版面</h4>
       <div class="owner-only"><div class="flabel" style="margin-bottom:8px">配色主題（跟著這個旅程）</div>
       <div class="themes">${THEMES.map(th=>`<button class="theme-opt ${t.theme===th.id?'on':''}" data-act="theme" data-id="${th.id}"><span class="sws">${th.c.map(c=>`<i style="background:${c}"></i>`).join('')}</span><span><b>${th.n}</b><small>${th.d}</small></span></button>`).join('')}</div>
+      ${CAT_PAL[t.theme||'mango']?`<label class="cat-sync"><input type="checkbox" data-act="cat-theme" ${t.catTheme!==false?'checked':''}><span><b>景點分類顏色跟著主題</b><small>關掉就回到各分類自己設定的顏色</small></span></label>`:''}
       <div class="flabel" style="margin:14px 0 8px">旅伴頭像風格</div>
-      <div class="ava-styles">${AVA_STYLES.map(s=>`<button class="theme-opt ${(t.avaStyle||'outline')===s.id?'on':''}" data-act="ava-style" data-id="${s.id}">${avaHtml('cat','',s.id)}<span><b>${s.n}</b><small>${s.d}</small></span></button>`).join('')}</div>
+      <div class="ava-styles">${AVA_STYLES.map(s=>`<button class="theme-opt ${AVA_STYLE===s.id?'on':''}" data-act="ava-style" data-id="${s.id}">${avaHtml('cat','',s.id)}<span><b>${s.n}</b><small>${s.d}</small></span></button>`).join('')}</div>
       </div>${CLOUD.owner?'':`<div class="owner-hint">${ic('users')}<span>配色、頭像風格、景點類別、旅伴管理是<b>主辦人</b>專用。主辦人請在上方「雲端共編」按「主辦人登入（Google）」，登入後就會出現。</span></div>`}<div class="flabel" style="margin:14px 0 8px">版面（只存在這台裝置）</div>
       <div class="seg"><button class="${layout()==='tabs'?'on':''}" data-act="layout" data-m="tabs">App 分頁</button><button class="${layout()==='page'?'on':''}" data-act="layout" data-m="page">一頁式長頁</button></div>
       <p class="hint" style="margin:8px 0 0">App 分頁：點下方（桌機在上方）按鈕切換內容，適合旅途中用手機查。一頁式：全部內容往下滑，適合出發前整體檢查。</p>
@@ -2855,7 +2837,7 @@ function renderDrawer(){
       <p class="hint" style="margin:8px 0 0">只有一個城市時跟原本一樣。加入第二個城市並勾選日子後，天氣會分城市顯示、每日分頁會標出城市。</p>
     </div>
     <div class="dr-sec owner-only"><h4><span class="mono">03</span>景點類別 <button class="btn sm" style="margin-left:auto" data-act="cat-add">${ic('plus')}新增</button></h4>
-      ${t.categories.map(c=>`<div class="cat-row"><span class="cat-ic" style="--c:${c.color};--cfg:${fgOn(c.color)}">${ic(c.icon)}</span><span>${esc(c.name)} <small class="mono" style="color:var(--muted)">${t.spots.filter(s=>s.cat===c.id).length}</small></span><button class="ibtn sm plain" data-act="cat-edit" data-id="${c.id}">${ic('pencil')}</button><button class="ibtn sm plain" data-act="cat-del" data-id="${c.id}">${ic('trash')}</button></div>`).join('')||'<div class="hint">還沒有類別</div>'}
+      ${catsV().map(c=>`<div class="cat-row"><span class="cat-ic" style="--c:${c.color};--cfg:${fgOn(c.color)}">${ic(c.icon)}</span><span>${esc(c.name)} <small class="mono" style="color:var(--muted)">${t.spots.filter(s=>s.cat===c.id).length}</small></span><button class="ibtn sm plain" data-act="cat-edit" data-id="${c.id}">${ic('pencil')}</button><button class="ibtn sm plain" data-act="cat-del" data-id="${c.id}">${ic('trash')}</button></div>`).join('')||'<div class="hint">還沒有類別</div>'}
     </div>
     <div class="dr-sec owner-only"><h4><span class="mono">04</span>旅伴 <button class="btn sm" style="margin-left:auto" data-act="mem-add">${ic('plus')}新增</button></h4>
       ${t.members.map(m=>`<div class="cat-row">${avaHtml(m.animal,'sm')}<span>${esc(m.name)}</span><button class="ibtn sm plain" data-act="mem-edit" data-id="${m.id}">${ic('pencil')}</button><button class="ibtn sm plain" data-act="mem-del" data-id="${m.id}">${ic('trash')}</button></div>`).join('')}
@@ -3041,6 +3023,7 @@ const A={
  'upload-trip':()=>uploadTrip(T()),
  'copy-share':el=>copyText(shareUrl(el.dataset.id||CLOUD.tripId)),
  theme:el=>{T().theme=el.dataset.id;commit();renderDrawer()},
+ 'cat-theme':el=>{T().catTheme=el.checked;commit();renderDrawer()},
  layout:el=>{S.ui.layout=el.dataset.m;save();applyLayout();renderDrawer();toast(el.dataset.m==='tabs'?'已切換成 App 分頁':'已切換成一頁式')},
  'ava-style':el=>{T().avaStyle=el.dataset.id;commit();renderDrawer()},
  reflip:()=>{lastFlip=null;renderHero()},
