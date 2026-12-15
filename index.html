@@ -17,7 +17,7 @@
   --bg:#FAF6EC; --paper:#FFFDF8; --cream:#F2ECDC;
   --ink:#3B3431; --ink2:#5E5450; --muted:#8C8079; --hair:rgba(59,52,49,.14);
   --deep:#C9531F; --pop:#F47A3D; --sky:#D7E9FB; --leaf:#6E9E7E; --sun:#FFD866; --blush:#FFE3D8;
-  --hero-bg:#F47A3D; --hero-ink:#FFF8EE; --hero-title:#FFF8EE; --hero-sub:#FFF1E6; --on-pop:#fff; --pop-ink:#D2561F; --t-count:var(--sky); --t-weather:var(--paper); --t-crew:var(--paper); --t-wnow:var(--sky);
+  --hero-bg:#F47A3D; --hero-ink:#3B3431; --hero-title:#2E2522; --hero-sub:#5A3422; --on-pop:#2E2522; --pop-ink:#D2561F; --t-count:var(--sky); --t-weather:var(--paper); --t-crew:var(--paper); --t-wnow:var(--sky);
   --r-lg:24px; --r-md:18px; --r-sm:12px;
   --f-display:'Huninn','Nunito','Noto Sans TC',sans-serif;
   --f-body:'Noto Sans TC',-apple-system,'PingFang TC',system-ui,sans-serif;
@@ -29,7 +29,7 @@
   --deep:#C9637B;--pop:#E8849A;--sky:#D8EEEC;--leaf:#5FA197;--sun:#F8DC86;--blush:#FCE4E9;--hero-bg:#F6CBD4;--hero-ink:#3A3438;--hero-title:#B9566F;--hero-sub:#A0647A}
 :root[data-theme="quarter"]{--pop-ink:#B5532B;--bg:#FFF8EA;--paper:#FFFDF6;--cream:#F6ECD3;--ink:#2F3A34;--ink2:#4F5A53;--muted:#85837A;--hair:rgba(47,58,52,.14);
   --deep:#3F7A5E;--pop:#D8693E;--sky:#DCEBE2;--leaf:#3F7A5E;--sun:#F6C945;--blush:#FBE2D2;--hero-bg:#F2C14E;--hero-ink:#2F3A34;--hero-title:#2F3A34;--hero-sub:#6B5A2A}
-:root[data-theme="peach"]{--t-count:#DCDDF2;--t-weather:#FBEBB8;--t-crew:#FADDE4;--t-wnow:#E7E8F6;--pop-ink:#C25B78;--bg:#FBF6F3;--paper:#FFFCF7;--cream:#F3ECEF;--ink:#374375;--ink2:#545E8E;--muted:#6E7294;--hair:rgba(55,67,117,.15);--deep:#374375;--pop:#F3B6C4;--on-pop:#374375;--sky:#DCDDF2;--leaf:#8C93C9;--sun:#F5CF5B;--blush:#F6D8CF;--hero-bg:#C9CCEC;--hero-ink:#4F5A8C;--hero-title:#374375;--hero-sub:#5E6696}
+:root[data-theme="peach"]{--on-leaf:#fff;--leaf:#6F78B8;--t-count:#DCDDF2;--t-weather:#FBEBB8;--t-crew:#FADDE4;--t-wnow:#E7E8F6;--pop-ink:#C25B78;--bg:#FBF6F3;--paper:#FFFCF7;--cream:#F3ECEF;--ink:#374375;--ink2:#545E8E;--muted:#6E7294;--hair:rgba(55,67,117,.15);--deep:#374375;--pop:#F3B6C4;--on-pop:#374375;--sky:#DCDDF2;--leaf:#8C93C9;--sun:#F5CF5B;--blush:#F6D8CF;--hero-bg:#C9CCEC;--hero-ink:#4F5A8C;--hero-title:#374375;--hero-sub:#5E6696}
 :root[data-theme="marigold"]{--t-count:#CFE3DE;--t-weather:#FCE3C2;--t-crew:#E3ECDD;--t-wnow:#E2EFEB;--pop-ink:#B8642A;--bg:#FDF9F0;--paper:#FFFDF8;--cream:#F2EEE3;--ink:#2E5566;--ink2:#4C6E7C;--muted:#5F777D;--hair:rgba(46,85,102,.15);--deep:#B8642A;--pop:#F4A258;--on-pop:#2E5566;--sky:#CFE3DE;--leaf:#708C69;--sun:#F7B864;--blush:#FCE3C2;--hero-bg:#CFE3DE;--hero-ink:#4C7068;--hero-title:#2E5566;--hero-sub:#4C7068}
 :root[data-theme="citrus"]{--t-count:#CDEEEE;--t-weather:#FBF0C4;--t-crew:#E4EFD6;--t-wnow:#DDF2F2;--pop-ink:#5E8A17;--bg:#F7FBF6;--paper:#FFFFFB;--cream:#EEF5E8;--ink:#2F4416;--ink2:#4D6233;--muted:#5E6E52;--hair:rgba(47,68,22,.15);--deep:#4E7510;--pop:#EEC824;--on-pop:#2F4416;--sky:#A0DFDF;--leaf:#6A961F;--sun:#F2D04A;--blush:#F2DC99;--hero-bg:#A0DFDF;--hero-ink:#2F5A5A;--hero-title:#2F4416;--hero-sub:#3F6B6B}
 :root[data-theme="mono"]{--t-count:#E2E2DE;--t-weather:#F4FBC4;--t-crew:#FFFFFF;--t-wnow:#EDEDEA;--pop-ink:#1C1C1C;--bg:#F5F5F2;--paper:#FFFFFF;--cream:#EAEAE6;--ink:#1C1C1C;--ink2:#444442;--muted:#6E6E69;--hair:rgba(28,28,28,.14);--deep:#1C1C1C;--pop:#E6F55A;--on-pop:#1C1C1C;--sky:#EAEAE6;--leaf:#6E6E69;--sun:#E6F55A;--blush:#F4FBC4;--hero-bg:#E6F55A;--hero-ink:#4A4F1A;--hero-title:#1C1C1C;--hero-sub:#4A4F1A}
@@ -259,7 +259,7 @@ body.editing .edit-banner{display:block}
 .spot{border:1.5px solid var(--ink);border-radius:var(--r-md);background:var(--paper);overflow:hidden;display:flex;flex-direction:column;position:relative;transition:.18s}
 .spot:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
 .spot-top{background:var(--c);color:var(--cfg,#fff);padding:12px 14px 12px;display:flex;align-items:flex-start;gap:10px;position:relative;min-height:74px}
-.spot-top .ci{width:34px;height:34px;border-radius:50%;border:1.3px solid rgba(255,255,255,.7);display:grid;place-items:center;flex:none}
+.spot-top .ci{width:34px;height:34px;border-radius:50%;border:1.3px solid color-mix(in srgb,var(--cfg,#fff) 70%,transparent);display:grid;place-items:center;flex:none}
 .spot-top h4{margin:0;font-family:var(--f-display);font-size:16px;line-height:1.3}
 .spot-top .lc{font-family:var(--f-num);font-size:11px;opacity:.82;margin-top:2px}
 .spot-top .must{position:absolute;right:10px;top:-1px;background:var(--sun);color:var(--ink);font-size:10.5px;font-weight:700;padding:4px 7px 5px;border:1.3px solid var(--ink);border-top:0;border-radius:0 0 7px 7px}
@@ -301,7 +301,7 @@ body.editing .edit-banner{display:block}
 .titem{display:flex;align-items:center;gap:12px;padding:9px 20px;border-bottom:1px dashed var(--hair);cursor:pointer;user-select:none}
 .titem:last-of-type{border-bottom:0}
 .titem .bx{width:22px;height:22px;border:1.5px solid var(--ink);border-radius:7px;display:grid;place-items:center;flex:none;background:var(--paper);transition:.15s}
-.titem .bx svg.i{width:14px;height:14px;stroke-width:3;opacity:0;color:#fff}
+.titem .bx svg.i{width:14px;height:14px;stroke-width:3;opacity:0;color:var(--on-leaf,#fff)}
 .titem.done .bx{background:var(--leaf)}
 .titem.done .bx svg.i{opacity:1}
 .titem.done .tx{text-decoration:line-through;color:var(--muted)}
@@ -418,9 +418,9 @@ input[type=date].inp,input[type=time].inp{min-height:42px}
 .leaflet-container{font-family:var(--f-body);background:transparent}
 .mk{width:30px;height:30px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);background:var(--c);border:1.6px solid var(--ink);display:grid;place-items:center;box-shadow:0 4px 8px -4px rgba(0,0,0,.5)}
 .mk>*{transform:rotate(45deg)}
-.mk svg.i{width:14px;height:14px;color:#fff;stroke-width:2.2}
-.mk b{color:#fff;font-family:var(--f-num);font-size:12.5px;font-weight:500}
-.mk.home{background:var(--sun)}
+.mk svg.i{width:14px;height:14px;color:var(--cfg,#fff);stroke-width:2.2}
+.mk b{color:var(--cfg,#fff);font-family:var(--f-num);font-size:12.5px;font-weight:500}
+.mk.home{background:var(--sun);--cfg:var(--ink)}
 .mk.home svg.i{color:var(--ink)}
 .mk.big{width:36px;height:36px}
 .mk.hl{box-shadow:0 0 0 4px var(--sun),0 4px 8px -4px rgba(0,0,0,.5)}
@@ -635,7 +635,7 @@ body:not(.is-owner) .owner-only{display:none!important}
 .scard.cand{border-style:dashed;padding:9px 12px}
 .scard.cand .note{display:none}
 .mk.cand{background:var(--paper);border:2px dashed var(--c)}
-.mk.cand svg.i{color:var(--c)}
+.mk.cand svg.i{color:color-mix(in srgb,var(--c) 55%,var(--ink))}
 body.quiet .mk,body.quiet .mate .ava{animation:none!important}
 .sync[hidden]{display:none!important}
 
@@ -762,7 +762,7 @@ body.is-dragging *{cursor:grabbing!important}
 .spot-top .must{right:auto;left:10px;top:-1px;padding:2px 6px 3px;font-size:10px}
 .spot-top:has(.must){padding-top:16px}
 .copy svg.i{width:14px;height:14px}
-.copy.on-color{color:#fff;flex:none}
+.copy.on-color{color:var(--cfg,#fff);flex:none}
 .copy.on-color:hover{background:rgba(255,255,255,.18)}
 .stay-name{display:flex;align-items:flex-start;gap:8px}
 .stay-name .copy{flex:none;margin-top:4px}
@@ -985,7 +985,7 @@ html.gf-lock,html.gf-lock body{overflow:hidden}
 .tm small.late{display:block;font-size:10.5px;color:var(--muted);font-weight:400}
 .act-tl .tm s{display:block;font-size:10.5px;color:var(--muted);font-weight:400}
 .act-tl .actbar{display:flex;gap:6px;margin-top:8px}
-.act-tl .tag.ok{background:var(--leaf);color:#fff;border-color:var(--leaf)}
+.act-tl .tag.ok{background:var(--leaf);color:var(--on-leaf,#fff);border-color:var(--leaf)}
 .act-tl .alog .scard{background:var(--bg);border-color:var(--hair)}
 .act-tl .alog .ltext{font-weight:500;white-space:pre-wrap}
 .act-tl .alog .note.ltext{font-weight:400;margin-top:4px}
@@ -2226,7 +2226,7 @@ function renderSpots(){
     <div class="spot-top"><span class="ci">${ic(c.icon)}</span><div style="min-width:0;flex:1"><h4>${esc(s.name)}</h4><div class="lc">${esc(s.local||'')}</div>${s.station?`<div class="lc stn">${ic('route')}${esc(s.station)}</div>`:''}</div><button class="ibtn sm plain copy on-color" data-act="copy-name" data-v="${esc(s.name)}" title="複製名稱">${ic('copy')}</button>${s.must?'<span class="must">必去</span>':''}</div>
     <div class="spot-body">
       ${s.note?`<p class="note">${esc(s.note)}</p>`:''}
-      <div class="meta"><span class="tag plain" style="border-color:${c.color};color:color-mix(in srgb,${c.color} 60%,var(--ink))">${esc(c.name)}</span>${dz.map(n=>`<span class="tag dash">DAY ${n}</span>`).join('')}${hasLL(s)?'':'<span class="tag ice">未設定座標</span>'}</div>
+      <div class="meta"><span class="tag plain" style="border-color:${c.color};color:color-mix(in srgb,${c.color} 40%,var(--ink))">${esc(c.name)}</span>${dz.map(n=>`<span class="tag dash">DAY ${n}</span>`).join('')}${hasLL(s)?'':'<span class="tag ice">未設定座標</span>'}</div>
       <div class="spot-foot">
         ${hasLL(s)?`<button class="btn sm" data-act="spot-focus" data-id="${s.id}">${ic('pin')}地圖</button>`:''}${hasLL(s)||s.url?`<a class="btn sm ghost" href="${esc(s.url||gmap(s.lat,s.lng))}" target="_blank" rel="noopener">${ic('nav')}Google</a>`:''}
       </div>
