@@ -16,8 +16,8 @@
 :root{
   --bg:#FAF6EC; --paper:#FFFDF8; --cream:#F2ECDC;
   --ink:#3B3431; --ink2:#5E5450; --muted:#8C8079; --hair:rgba(59,52,49,.14);
-  --deep:#E0662F; --pop:#F47A3D; --sky:#D7E9FB; --leaf:#6E9E7E; --sun:#FFD866; --blush:#FFE3D8;
-  --hero-bg:#F47A3D; --hero-ink:#FFF8EE; --hero-title:#FFF8EE; --hero-sub:#FFE1CC; --on-pop:#fff; --pop-ink:var(--pop);
+  --deep:#C9531F; --pop:#F47A3D; --sky:#D7E9FB; --leaf:#6E9E7E; --sun:#FFD866; --blush:#FFE3D8;
+  --hero-bg:#F47A3D; --hero-ink:#FFF8EE; --hero-title:#FFF8EE; --hero-sub:#FFF1E6; --on-pop:#fff; --pop-ink:#D2561F; --t-count:var(--sky); --t-weather:var(--paper); --t-crew:var(--paper); --t-wnow:var(--sky);
   --r-lg:24px; --r-md:18px; --r-sm:12px;
   --f-display:'Huninn','Nunito','Noto Sans TC',sans-serif;
   --f-body:'Noto Sans TC',-apple-system,'PingFang TC',system-ui,sans-serif;
@@ -25,15 +25,15 @@
   --shadow:0 14px 34px -24px rgba(59,52,49,.45);
   --head-h:64px;
 }
-:root[data-theme="lotus"]{--bg:#FBF6F4;--paper:#FFFDFC;--cream:#F4EAE6;--ink:#3A3438;--ink2:#5D5459;--muted:#8E8388;--hair:rgba(58,52,56,.14);
+:root[data-theme="lotus"]{--on-pop:#3A3438;--pop-ink:#B9566F;--bg:#FBF6F4;--paper:#FFFDFC;--cream:#F4EAE6;--ink:#3A3438;--ink2:#5D5459;--muted:#8E8388;--hair:rgba(58,52,56,.14);
   --deep:#C9637B;--pop:#E8849A;--sky:#D8EEEC;--leaf:#5FA197;--sun:#F8DC86;--blush:#FCE4E9;--hero-bg:#F6CBD4;--hero-ink:#3A3438;--hero-title:#B9566F;--hero-sub:#A0647A}
-:root[data-theme="quarter"]{--bg:#FFF8EA;--paper:#FFFDF6;--cream:#F6ECD3;--ink:#2F3A34;--ink2:#4F5A53;--muted:#85837A;--hair:rgba(47,58,52,.14);
+:root[data-theme="quarter"]{--pop-ink:#B5532B;--bg:#FFF8EA;--paper:#FFFDF6;--cream:#F6ECD3;--ink:#2F3A34;--ink2:#4F5A53;--muted:#85837A;--hair:rgba(47,58,52,.14);
   --deep:#3F7A5E;--pop:#D8693E;--sky:#DCEBE2;--leaf:#3F7A5E;--sun:#F6C945;--blush:#FBE2D2;--hero-bg:#F2C14E;--hero-ink:#2F3A34;--hero-title:#2F3A34;--hero-sub:#6B5A2A}
-:root[data-theme="peach"]{--pop-ink:#C25B78;--bg:#FBF6F3;--paper:#FFFCF7;--cream:#F3ECEF;--ink:#374375;--ink2:#545E8E;--muted:#8A8DA6;--hair:rgba(55,67,117,.15);--deep:#374375;--pop:#F3B6C4;--on-pop:#374375;--sky:#DCDDF2;--leaf:#8C93C9;--sun:#F5CF5B;--blush:#F6D8CF;--hero-bg:#C9CCEC;--hero-ink:#4F5A8C;--hero-title:#374375;--hero-sub:#5E6696}
-:root[data-theme="marigold"]{--pop-ink:#D27A2C;--bg:#FDF9F0;--paper:#FFFDF8;--cream:#F2EEE3;--ink:#2E5566;--ink2:#4C6E7C;--muted:#7F9196;--hair:rgba(46,85,102,.15);--deep:#B8642A;--pop:#F4A258;--on-pop:#fff;--sky:#CFE3DE;--leaf:#708C69;--sun:#F7B864;--blush:#FCE3C2;--hero-bg:#CFE3DE;--hero-ink:#4C7068;--hero-title:#2E5566;--hero-sub:#4C7068}
-:root[data-theme="citrus"]{--pop-ink:#5E8A17;--bg:#F7FBF6;--paper:#FFFFFB;--cream:#EEF5E8;--ink:#2F4416;--ink2:#4D6233;--muted:#7D8C70;--hair:rgba(47,68,22,.15);--deep:#6A961F;--pop:#EEC824;--on-pop:#2F4416;--sky:#A0DFDF;--leaf:#6A961F;--sun:#F2D04A;--blush:#F2DC99;--hero-bg:#A0DFDF;--hero-ink:#2F5A5A;--hero-title:#2F4416;--hero-sub:#3F6B6B}
-:root[data-theme="mono"]{--pop-ink:#1C1C1C;--bg:#F5F5F2;--paper:#FFFFFF;--cream:#EAEAE6;--ink:#1C1C1C;--ink2:#444442;--muted:#6E6E69;--hair:rgba(28,28,28,.14);--deep:#1C1C1C;--pop:#E6F55A;--on-pop:#1C1C1C;--sky:#EAEAE6;--leaf:#6E6E69;--sun:#E6F55A;--blush:#F4FBC4;--hero-bg:#E6F55A;--hero-ink:#4A4F1A;--hero-title:#1C1C1C;--hero-sub:#4A4F1A}
-:root[data-theme="amber"]{--pop-ink:#A87B00;--bg:#F3F1EC;--paper:#FFFEFB;--cream:#E6E2DA;--ink:#2B2A28;--ink2:#4A4844;--muted:#77736B;--hair:rgba(43,42,40,.14);--deep:#2B2A28;--pop:#F2B705;--on-pop:#2B2A28;--sky:#E6E2DA;--leaf:#77736B;--sun:#F2B705;--blush:#FCEBB3;--hero-bg:#E6E2DA;--hero-ink:#6E6A63;--hero-title:#2B2A28;--hero-sub:#6E6A63}
+:root[data-theme="peach"]{--t-count:#DCDDF2;--t-weather:#FBEBB8;--t-crew:#FADDE4;--t-wnow:#E7E8F6;--pop-ink:#C25B78;--bg:#FBF6F3;--paper:#FFFCF7;--cream:#F3ECEF;--ink:#374375;--ink2:#545E8E;--muted:#6E7294;--hair:rgba(55,67,117,.15);--deep:#374375;--pop:#F3B6C4;--on-pop:#374375;--sky:#DCDDF2;--leaf:#8C93C9;--sun:#F5CF5B;--blush:#F6D8CF;--hero-bg:#C9CCEC;--hero-ink:#4F5A8C;--hero-title:#374375;--hero-sub:#5E6696}
+:root[data-theme="marigold"]{--t-count:#CFE3DE;--t-weather:#FCE3C2;--t-crew:#E3ECDD;--t-wnow:#E2EFEB;--pop-ink:#B8642A;--bg:#FDF9F0;--paper:#FFFDF8;--cream:#F2EEE3;--ink:#2E5566;--ink2:#4C6E7C;--muted:#5F777D;--hair:rgba(46,85,102,.15);--deep:#B8642A;--pop:#F4A258;--on-pop:#2E5566;--sky:#CFE3DE;--leaf:#708C69;--sun:#F7B864;--blush:#FCE3C2;--hero-bg:#CFE3DE;--hero-ink:#4C7068;--hero-title:#2E5566;--hero-sub:#4C7068}
+:root[data-theme="citrus"]{--t-count:#CDEEEE;--t-weather:#FBF0C4;--t-crew:#E4EFD6;--t-wnow:#DDF2F2;--pop-ink:#5E8A17;--bg:#F7FBF6;--paper:#FFFFFB;--cream:#EEF5E8;--ink:#2F4416;--ink2:#4D6233;--muted:#5E6E52;--hair:rgba(47,68,22,.15);--deep:#4E7510;--pop:#EEC824;--on-pop:#2F4416;--sky:#A0DFDF;--leaf:#6A961F;--sun:#F2D04A;--blush:#F2DC99;--hero-bg:#A0DFDF;--hero-ink:#2F5A5A;--hero-title:#2F4416;--hero-sub:#3F6B6B}
+:root[data-theme="mono"]{--t-count:#E2E2DE;--t-weather:#F4FBC4;--t-crew:#FFFFFF;--t-wnow:#EDEDEA;--pop-ink:#1C1C1C;--bg:#F5F5F2;--paper:#FFFFFF;--cream:#EAEAE6;--ink:#1C1C1C;--ink2:#444442;--muted:#6E6E69;--hair:rgba(28,28,28,.14);--deep:#1C1C1C;--pop:#E6F55A;--on-pop:#1C1C1C;--sky:#EAEAE6;--leaf:#6E6E69;--sun:#E6F55A;--blush:#F4FBC4;--hero-bg:#E6F55A;--hero-ink:#4A4F1A;--hero-title:#1C1C1C;--hero-sub:#4A4F1A}
+:root[data-theme="amber"]{--t-count:#FCEBB3;--t-weather:#F7F4EE;--t-crew:#E3DED4;--t-wnow:#EFEBE3;--pop-ink:#8A6500;--bg:#F3F1EC;--paper:#FFFEFB;--cream:#E6E2DA;--ink:#2B2A28;--ink2:#4A4844;--muted:#6A665F;--hair:rgba(43,42,40,.14);--deep:#2B2A28;--pop:#F2B705;--on-pop:#2B2A28;--sky:#E6E2DA;--leaf:#77736B;--sun:#F2B705;--blush:#FCEBB3;--hero-bg:#E6E2DA;--hero-ink:#6E6A63;--hero-title:#2B2A28;--hero-sub:#6E6A63}
 
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
@@ -119,11 +119,11 @@ body.editing .edit-banner{display:block}
 .hero-meta span{display:inline-flex;align-items:center;gap:6px}
 .hero-meta svg.i{width:15px;height:15px}
 .hero-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.count{background:var(--sky);border:1.5px solid var(--ink);border-radius:var(--r-md);padding:14px 16px;position:relative}
+.count{background:var(--t-count);border:1.5px solid var(--ink);border-radius:var(--r-md);padding:14px 16px;position:relative}
 .count b{display:block;font-family:var(--f-display);font-weight:600;font-size:46px;line-height:1;color:var(--deep)}
 .count span{font-size:12.5px;color:var(--ink)}
 .count .tag{position:absolute;right:12px;top:12px}
-.now-w{background:var(--paper);border:1.5px solid var(--ink);border-radius:var(--r-md);padding:14px 16px;display:flex;flex-direction:column;justify-content:space-between;gap:6px}
+.now-w{background:var(--t-weather);border:1.5px solid var(--ink);border-radius:var(--r-md);padding:14px 16px;display:flex;flex-direction:column;justify-content:space-between;gap:6px}
 .now-w .t{display:flex;align-items:center;gap:8px;font-family:var(--f-display);font-size:34px;font-weight:600;line-height:1}
 .now-w .t svg.i{width:30px;height:30px;stroke-width:1.6;color:var(--pop-ink)}
 .now-w small{color:var(--muted);font-size:12px}
@@ -157,7 +157,7 @@ body.editing .edit-banner{display:block}
 
 /* ---------- swatch flight cards ---------- */
 .flights{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:16px}
-.swatch{--bg:var(--pop);--fg:#fff;--sub:rgba(255,255,255,.78);background:var(--bg);color:var(--fg);border-radius:10px;padding:8px;position:relative;box-shadow:var(--shadow)}
+.swatch{--bg:var(--pop);--fg:var(--on-pop);--sub:color-mix(in srgb,var(--on-pop) 78%,transparent);background:var(--bg);color:var(--fg);border-radius:10px;padding:8px;position:relative;box-shadow:var(--shadow)}
 .swatch.sky{--bg:var(--sky);--fg:var(--ink);--sub:var(--muted)}
 .swatch.leaf{--bg:var(--leaf);--fg:#fff;--sub:rgba(255,255,255,.78)}
 .swatch.sun{--bg:var(--sun);--fg:var(--ink);--sub:var(--ink2)}
@@ -184,7 +184,7 @@ body.editing .edit-banner{display:block}
 
 /* ---------- weather ---------- */
 .weather{display:grid;grid-template-columns:280px 1fr;gap:16px}
-.w-now{padding:20px;display:flex;flex-direction:column;gap:10px;background:var(--sky)}
+.w-now{padding:20px;display:flex;flex-direction:column;gap:10px;background:var(--t-wnow)}
 .w-now .temp{font-family:var(--f-display);font-size:58px;font-weight:600;line-height:1;color:var(--deep);display:flex;align-items:center;gap:10px}
 .w-now .temp svg.i{width:44px;height:44px;stroke-width:1.4;color:var(--pop-ink)}
 .w-now dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0;font-size:13px}
@@ -230,7 +230,7 @@ body.editing .edit-banner{display:block}
 .stop:first-child .rail::before{top:20px}
 .stop:last-child .rail::before{bottom:auto;height:20px}
 .stop:only-child .rail::before{display:none}
-.pin{position:relative;z-index:1;margin-top:8px;width:28px;height:28px;border-radius:50%;background:var(--c,var(--deep));color:#fff;
+.pin{position:relative;z-index:1;margin-top:8px;width:28px;height:28px;border-radius:50%;background:var(--c,var(--deep));color:var(--cfg,#fff);
   border:1.5px solid var(--ink);display:grid;place-items:center;font-family:var(--f-num);font-size:12px;font-weight:500}
 .scard{border:1.5px solid var(--ink);border-radius:var(--r-md);background:var(--paper);padding:11px 14px;transition:.18s;cursor:pointer;position:relative}
 .scard:hover,.stop.hl .scard{transform:translateX(3px);box-shadow:-4px 0 0 var(--c,var(--pop))}
@@ -239,7 +239,7 @@ body.editing .edit-banner{display:block}
 .scard .sub{font-family:var(--f-num);font-size:11.5px;color:var(--muted)}
 .scard .note{font-size:13px;color:var(--ink2);margin-top:4px}
 .scard .acts{display:flex;gap:4px;margin-left:auto}
-.cat-ic{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:7px;background:var(--c);color:#fff;flex:none}
+.cat-ic{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:7px;background:var(--c);color:var(--cfg,#fff);flex:none}
 .cat-ic svg.i{width:14px;height:14px}
 .add-row{margin:4px 0 0 92px}
 .day-map{position:sticky;top:calc(var(--head-h) + 14px);height:min(560px,calc(100vh - var(--head-h) - 40px));min-height:320px}
@@ -253,7 +253,7 @@ body.editing .edit-banner{display:block}
 .spots{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:14px}
 .spot{border:1.5px solid var(--ink);border-radius:var(--r-md);background:var(--paper);overflow:hidden;display:flex;flex-direction:column;position:relative;transition:.18s}
 .spot:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
-.spot-top{background:var(--c);color:#fff;padding:12px 14px 12px;display:flex;align-items:flex-start;gap:10px;position:relative;min-height:74px}
+.spot-top{background:var(--c);color:var(--cfg,#fff);padding:12px 14px 12px;display:flex;align-items:flex-start;gap:10px;position:relative;min-height:74px}
 .spot-top .ci{width:34px;height:34px;border-radius:50%;border:1.3px solid rgba(255,255,255,.7);display:grid;place-items:center;flex:none}
 .spot-top h4{margin:0;font-family:var(--f-display);font-size:16px;line-height:1.3}
 .spot-top .lc{font-family:var(--f-num);font-size:11px;opacity:.82;margin-top:2px}
@@ -511,7 +511,7 @@ h1,h2,h3,.brand-name,.sec-head h2,.stay-l h3,.dr-head h3,.foot .big,.spot-top h4
 .transfer .ic{width:34px;height:34px}
 
 /* ---------- v2: crew ---------- */
-.crew{background:var(--paper);border:1.5px solid var(--ink);border-radius:var(--r-md);padding:12px 16px 12px}
+.crew{background:var(--t-crew);border:1.5px solid var(--ink);border-radius:var(--r-md);padding:12px 16px 12px}
 .crew-top{display:flex;align-items:center;gap:8px;margin-bottom:8px}
 .crew-top .eyebrow{margin:0}
 .crew-list{display:flex;gap:12px;flex-wrap:wrap}
@@ -591,6 +591,10 @@ body.tabs .sec[data-view]:not([data-view="overview"]).show{padding-top:22px}
 @keyframes hop{0%{transform:translateY(10px) scale(.7);opacity:0}100%{transform:none;opacity:1}}
 
 /* avatar styles */
+.ava.st-geo,.ava.st-pixel,.ava.st-paper{border:0;background:transparent!important;overflow:visible;border-radius:0}
+.ava.st-geo svg,.ava.st-pixel svg,.ava.st-paper svg{width:100%!important;height:100%!important}
+.pick:has(button.on) button:not(.on) .ava{opacity:.45;filter:grayscale(.7)}
+.pick button.on .ava.st-pixel svg g{fill:var(--bg)}
 .ava.st-flat{border-color:transparent}
 .ava.st-sticker{border:0;overflow:visible;background:transparent!important}
 .ava.st-sticker svg{width:52px;height:52px;margin-top:0}
@@ -615,7 +619,8 @@ body:not(.is-owner) .owner-only{display:none!important}
 .share-box{display:flex;gap:6px;margin-top:10px}.share-box .inp{font-size:12.5px;padding:7px 10px}
 .who .who-list{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
 .sample-note.who{flex-wrap:wrap}
-.mate.me .ava{box-shadow:0 0 0 3px var(--sun)}
+.mate.me::before{content:'';position:absolute;left:50%;top:37px;width:44px;height:12px;transform:translateX(-50%);border-radius:50%;background:color-mix(in srgb,var(--sun) 55%,transparent);z-index:0;pointer-events:none}
+.mate.me .ava,.mate .nm{position:relative;z-index:1}
 .mate.me .nm{font-weight:700}
 .tm .slot{display:inline-block;font-family:var(--f-body);font-size:11.5px;font-weight:700;background:var(--sky);border:1.2px solid var(--ink);border-radius:99px;padding:1px 8px;color:var(--ink)}
 .day-area{display:flex;align-items:center;gap:4px;font-size:13px;color:var(--ink2);margin:-2px 0 4px}
@@ -1473,8 +1478,9 @@ const ANIMALS={
  meerkat:{n:'狐獴',bg:'#F5EAD6',d:`<ellipse cx="9.6" cy="23" rx="2.4" ry="2.8" fill="#C9A577"/><ellipse cx="38.4" cy="23" rx="2.4" ry="2.8" fill="#C9A577"/><path d="M40 37c3.6.6 5.6-1.6 5.6-5.2" fill="none" stroke="#C9A577" stroke-width="2.4"/>${mochi('#D8B98C')}<ellipse cx="24" cy="35" rx="8.6" ry="5" fill="#F3E2C4" stroke="none"/><ellipse cx="18.8" cy="27" rx="3" ry="3.6" transform="rotate(20 18.8 27)" fill="#8C6A4E" stroke="none"/><ellipse cx="29.2" cy="27" rx="3" ry="3.6" transform="rotate(-20 29.2 27)" fill="#8C6A4E" stroke="none"/><circle cx="19" cy="27" r="1.4" fill="${AK}" stroke="none"/><circle cx="29" cy="27" r="1.4" fill="${AK}" stroke="none"/><circle cx="19.5" cy="26.4" r=".5" fill="#fff" stroke="none"/><circle cx="29.5" cy="26.4" r=".5" fill="#fff" stroke="none"/><ellipse cx="24" cy="30.8" rx="1.6" ry="1.1" fill="${AK}" stroke="none"/>${smile(32)}<ellipse cx="20.6" cy="35.4" rx="2" ry="1.5" fill="#C9A577"/><ellipse cx="27.4" cy="35.4" rx="2" ry="1.5" fill="#C9A577"/>${paws('#C9A577')}`},
  tit:{n:'長尾山雀',bg:'#EEF1F5',d:`<path d="M36.4 30.6l11.4 4.6-1.2 2.8-11.2-2.4z" fill="#4A4545"/>${mochi('#fff')}<ellipse cx="11.6" cy="34" rx="4" ry="3" fill="#F6C9C9" stroke="none"/><ellipse cx="36.4" cy="34" rx="4" ry="3" fill="#F6C9C9" stroke="none"/><path d="M34.6 24.6c3.2 1.6 4.8 5.4 4.2 9-2.6-1-4.6-4.2-4.2-9z" fill="#6B6460"/><path d="M10.4 21.6q4.4-3.2 8.8-1.2M37.6 21.6q-4.4-3.2-8.8-1.2" fill="none" stroke-width="2"/><path d="M19.6 41v2.2M28.4 41v2.2" fill="none" stroke-width="1.3"/>${bean(26.5,19.5,28.5)}${blush(30.6,16,32)}<path d="M23 29.4h2l-1 1.2z" fill="${AK}"/>`}
 };
-const AVA_STYLES=[{id:'outline',n:'描邊插畫',d:'目前版本：粗描邊＋填色'},{id:'flat',n:'扁平瞇眼',d:'無描邊色塊、笑瞇瞇的眼睛'},{id:'line',n:'單線手繪',d:'只留線條，底色當填色'},{id:'sticker',n:'白邊貼紙',d:'白色外框＋陰影，像貼紙'}];
+const AVA_STYLES=[{id:'outline',n:'描邊插畫',d:'目前版本：粗描邊＋填色'},{id:'flat',n:'扁平瞇眼',d:'無描邊色塊、笑瞇瞇的眼睛'},{id:'line',n:'單線手繪',d:'只留線條，底色當填色'},{id:'sticker',n:'白邊貼紙',d:'白色外框＋陰影，像貼紙'},{id:'geo',n:'幾何積木',d:'俐落色塊、方形眼，透明底'},{id:'pixel',n:'像素點陣',d:'復古遊戲格子＋深色外框，透明底'},{id:'paper',n:'剪紙拼貼',d:'手剪邊緣＋紙片陰影，透明底'}];
 function animalSvg(k,st){
+  if(['geo','pixel','paper'].includes(st))return ava2(k,st);
   const a=ANIMALS[k]||ANIMALS.cat;let d=a.d,g=`stroke="${AK}" stroke-width="1.6"`,vb='0 0 48 48',pre='';
   if(st==='flat'){
     d=d.replace(/<circle [^>]*r="\.7"[^>]*\/>/g,'')
@@ -1491,8 +1497,84 @@ function animalSvg(k,st){
   }
   return `<svg viewBox="${vb}" aria-hidden="true">${pre}<g ${g} stroke-linejoin="round" stroke-linecap="round">${d}</g></svg>`;
 }
+const AVA2_SPEC=(()=>{const K='#3B3431',W='#FFFFFF',B='#F5A3AE';
+const tri=(m,i)=>[['p',[[13,31],[16,9],[29,20]],m],['p',[[51,31],[48,9],[35,20]],m],['p',[[17,25],[18,15],[25,21]],i],['p',[[47,25],[46,15],[39,21]],i]];
+const rnd=(m,i,r=8,x=16,y=21)=>[['c',x,y,r,m],['c',64-x,y,r,m],['c',x,y,r/2,i],['c',64-x,y,r/2,i]];
+const H=m=>['e',32,39,21,17.5,m];
+const eyes=(y=37,c=K)=>[['c',24,y,2.3,c,'eye'],['c',40,y,2.3,c,'eye']];
+const blush=[['e',19,43,3.2,2,B,'bl'],['e',45,43,3.2,2,B,'bl']];
+const mouth=[['m','M28 46q2 2 4 0q2 2 4 0']];
+const triNose=c=>[['p',[[29.5,42],[34.5,42],[32,44.5]],c,'nose']];
+const muzzle=(c,y=44)=>[['e',32,y,8,6,c],['e',32,y-2,2.8,2,K,'nose']];
+const beak=c=>[['p',[[29,41],[35,41],[32,45.5]],c,'nose']];
+return{
+cat:[...tri('#F2A65A','#F9CFA6'),H('#F2A65A'),...eyes(),...triNose(K),...mouth,...blush],
+calico:[['p',[[13,31],[16,9],[29,20]],'#F2A65A'],['p',[[51,31],[48,9],[35,20]],'#4A4545'],['p',[[17,25],[18,15],[25,21]],'#F9CFA6'],H(W),['e',21,30,9,6.5,'#F2A65A'],['e',44,29,8,5.5,'#4A4545'],...eyes(),...triNose('#F38BA0'),...mouth,...blush],
+dog:[H('#E3BE8F'),['p',[[11,22],[21,20],[17,44],[8,40]],'#A9764F'],['p',[[53,22],[43,20],[47,44],[56,40]],'#A9764F'],['e',41,34,5,4.5,'#C99A68'],...eyes(),...muzzle('#FFF3E2'),...blush],
+shiba:[...tri('#E7A15A','#FFF4E4'),H('#E7A15A'),['e',32,46,14,9.5,'#FFF4E4'],['c',23,31,1.6,'#FFF4E4'],['c',41,31,1.6,'#FFF4E4'],...eyes(),['e',32,42,2.8,2,K,'nose'],...mouth,...blush],
+rabbit:[['e',24,15,5.5,13,W],['e',40,15,5.5,13,W],['e',24,16,2.4,8,'#FFC2CC'],['e',40,16,2.4,8,'#FFC2CC'],H(W),...eyes(),...triNose('#F38BA0'),...mouth,...blush],
+bear:[...rnd('#B9835A','#E9C3A0'),H('#B9835A'),...eyes(),...muzzle('#F0D6B8'),...blush],
+panda:[...rnd(K,K),H(W),['e',23.5,37.5,4.6,5.4,K],['e',40.5,37.5,4.6,5.4,K],['c',24,37,1.6,W,'eye'],['c',40,37,1.6,W,'eye'],['e',32,43,2.8,2,K,'nose'],...mouth,...blush],
+fox:[['p',[[12,33],[15,7],[29,20]],'#F28C4B'],['p',[[52,33],[49,7],[35,20]],'#F28C4B'],['p',[[16,25],[17,14],[24,20]],'#FFF6EC'],['p',[[48,25],[47,14],[40,20]],'#FFF6EC'],H('#F28C4B'),['p',[[11,40],[32,38],[53,40],[44,54],[20,54]],'#FFF6EC'],...eyes(),['e',32,42,2.8,2,K,'nose'],...mouth,...blush],
+pig:[['p',[[14,28],[15,13],[26,21]],'#F9B8C4'],['p',[[50,28],[49,13],[38,21]],'#F9B8C4'],H('#F9B8C4'),...eyes(),['e',32,44,6.5,4.8,'#F48FA5','nose'],['c',29.6,44,1.2,'#B5566C','nose'],['c',34.4,44,1.2,'#B5566C','nose'],...blush],
+frog:[['c',21,23,9,'#82C46C'],['c',43,23,9,'#82C46C'],H('#82C46C'),['c',21,22,5,W],['c',43,22,5,W],['c',21,23,2.3,K,'eye'],['c',43,23,2.3,K,'eye'],['m','M24 44q8 5 16 0'],...blush],
+chick:[['p',[[28,23],[29,13],[32,22]],'#F4934A'],['p',[[32,22],[36,14],[36,23]],'#F4934A'],H('#FFD866'),...eyes(),...beak('#F4934A'),...blush],
+koala:[['c',13,25,10,'#B9C1CB'],['c',51,25,10,'#B9C1CB'],['c',13,25,5.5,'#F2E6EA'],['c',51,25,5.5,'#F2E6EA'],H('#B9C1CB'),...eyes(35),['e',32,42,4,5.5,'#4A4F57','nose'],...blush],
+penguin:[H('#46566B'),['e',32,42,15.5,12.5,W],...eyes(38),...beak('#F4A13A'),...blush],
+mouse:[['c',14,21,9.5,'#C9C3BE'],['c',50,21,9.5,'#C9C3BE'],['c',14,21,5.2,'#FFC2CC'],['c',50,21,5.2,'#FFC2CC'],H('#C9C3BE'),...eyes(),['c',32,42.5,2,'#F38BA0','nose'],...mouth,...blush],
+lion:[['c',32,38,26,'#C9772F'],['c',17,22,5,'#F7CF7A'],['c',47,22,5,'#F7CF7A'],H('#F7CF7A'),...eyes(),...muzzle('#FFF0CC'),...blush],
+giraffe:[['p',[[25,7],[27.4,7],[27.4,22],[25,22]],'#C98B4A'],['p',[[36.6,7],[39,7],[39,22],[36.6,22]],'#C98B4A'],['c',26.2,7,3,'#C98B4A'],['c',37.8,7,3,'#C98B4A'],['e',12,28,7,3.4,'#F6CF6A'],['e',52,28,7,3.4,'#F6CF6A'],H('#F6CF6A'),['e',19,31,3.2,2.6,'#D99A4A'],['e',45,30,3.6,2.6,'#D99A4A'],['e',34,26,2.6,2,'#D99A4A'],...eyes(35),['e',32,45,11,7,'#FBE3A6'],['c',29,44.5,1.2,'#8A5A3B','nose'],['c',35,44.5,1.2,'#8A5A3B','nose'],...blush],
+warthog:[['p',[[12,30],[11,13],[25,22]],'#BFA191'],['p',[[52,30],[53,13],[39,22]],'#BFA191'],H('#BFA191'),['p',[[31,21],[33,21],[33,28],[31,28]],'#A88A7A'],...eyes(35),['p',[[22,44],[25,43],[23,38]],W],['p',[[42,44],[39,43],[41,38]],W],['e',32,45,7.5,5.5,'#E2C8BA','nose'],['c',29.3,45,1.3,'#8A6A5A','nose'],['c',34.7,45,1.3,'#8A6A5A','nose'],...blush],
+meerkat:[['c',11.5,35,3.8,'#A9875A'],['c',52.5,35,3.8,'#A9875A'],H('#D7B98C'),['e',32,46,12,8,'#F3E2C4'],['e',24,36.5,4.4,5,'#8C6A4E'],['e',40,36.5,4.4,5,'#8C6A4E'],['c',24,37,1.8,K,'eye'],['c',40,37,1.8,K,'eye'],['e',32,42,2.6,1.9,K,'nose'],...mouth,...blush],
+tit:[H(W),['p',[[14,32],[20,27],[27,30],[21,33]],'#4A4545'],['p',[[50,32],[44,27],[37,30],[43,33]],'#4A4545'],['e',32,24,6,3,'#6B6460'],...eyes(),['p',[[30.5,41],[33.5,41],[32,43.5]],'#4A4545','nose'],...blush]
+}})();
+const AVA2_CACHE={};
+function ava2(k,st){const key=k+st;if(AVA2_CACHE[key])return AVA2_CACHE[key];
+const sp=AVA2_SPEC[k]||AVA2_SPEC.cat,AKc='#3B3431';let out='';
+const light=c=>{const h=c.replace('#','');const n=parseInt(h.length===3?h.replace(/./g,'$&$&'):h,16);return((n>>16)*299+((n>>8)&255)*587+(n&255)*114)/1000>235};
+const ring=(x,y,rx,ry,n)=>Array.from({length:n},(_,j)=>{const a=j/n*Math.PI*2;return[x+rx*Math.cos(a),y+ry*Math.sin(a)]});
+const pts=sh=>sh[0]==='c'?ring(sh[1],sh[2],sh[3],sh[3],sh[3]>6?12:8):sh[0]==='e'?ring(sh[1],sh[2],sh[3],sh[4],sh[3]>6||sh[4]>6?12:8):sh[1];
+if(st==='geo'){
+  out=sp.map(sh=>{const f=sh[0]==='p'?sh[2]:sh[0]==='c'?sh[4]:sh[5],tag=sh[sh.length-1];if(tag==='bl')return'';
+    if(sh[0]==='m')return `<path d="${sh[1]}" fill="none" stroke="${AKc}" stroke-width="1.8" stroke-linecap="round"/>`;
+    if(tag==='eye'){const x=sh[1],y=sh[2],r=sh[3]+.1;return `<rect x="${x-r}" y="${y-r}" width="${2*r}" height="${2*r}" fill="${f}"/>`}
+    const ol='';
+    if(sh[0]==='c')return `<circle cx="${sh[1]}" cy="${sh[2]}" r="${sh[3]}" fill="${f}"${ol}/>`;
+    if(sh[0]==='e')return `<ellipse cx="${sh[1]}" cy="${sh[2]}" rx="${sh[3]}" ry="${sh[4]}" fill="${f}"${ol}/>`;
+    return `<polygon points="${sh[1].map(p=>p.join(',')).join(' ')}" fill="${f}"${ol}/>`}).join('');
+  const hd=sp.find(x=>x[0]==='e'&&x[1]===32&&x[2]===39);let sil='';
+  if(hd&&light(hd[5])){const sh=sp.filter(x=>x[0]!=='m'&&!['eye','nose','bl'].includes(x[x.length-1]));
+    sil=`<g fill="#2E4A7D" stroke="#2E4A7D" stroke-width="3.4" stroke-linejoin="round">`+sh.map(x=>x[0]==='c'?`<circle cx="${x[1]}" cy="${x[2]}" r="${x[3]}"/>`:x[0]==='e'?`<ellipse cx="${x[1]}" cy="${x[2]}" rx="${x[3]}" ry="${x[4]}"/>`:`<polygon points="${x[1].map(p=>p.join(',')).join(' ')}"/>`).join('')+'</g>'}
+  out=`<svg viewBox="-2 -2 68 68" aria-hidden="true">${sil}${out}</svg>`;
+}else if(st==='paper'){
+  let seed=[...k].reduce((a,c)=>a*31+c.charCodeAt(0),7)%2147483647||7;const r=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+  const jp=sh=>{let p=pts(sh);if(sh[0]==='p'){const o=[];p.forEach((a,j)=>{const b=p[(j+1)%p.length];o.push(a,[(a[0]+b[0])/2,(a[1]+b[1])/2])});p=o}
+    const big=sh[0]==='p'||(sh[3]>4);return 'M'+p.map(([x,y])=>[(x+(r()-.5)*(big?2.2:.6)).toFixed(1),(y+(r()-.5)*(big?2.2:.6)).toFixed(1)].join(' ')).join('L')+'Z'};
+  let sh='',fg='';sp.forEach(s=>{if(s[0]==='m'){fg+=`<path d="${s[1]}" fill="none" stroke="#3B2C24" stroke-width="1.6" stroke-linecap="round"/>`;return}
+    const f=s[0]==='p'?s[2]:s[0]==='c'?s[4]:s[5],d=jp(s);fg+=`<path d="${d}" fill="${f}"/>`;
+    const tag=s[s.length-1];if(tag!=='eye'&&tag!=='nose'&&tag!=='bl')sh+=`<path d="${d}"/>`});
+  out=`<svg viewBox="-2 -2 68 68" aria-hidden="true"><g transform="translate(1.6 2.4)" fill="rgba(60,40,20,.24)">${sh}</g>${fg}</svg>`;
+}else{
+  const N=14,cs=64/N,G=Array.from({length:N},()=>Array(N).fill(null));
+  const inside=(s,x,y)=>{if(s[0]==='c')return(x-s[1])**2+(y-s[2])**2<=s[3]**2;if(s[0]==='e')return((x-s[1])/s[3])**2+((y-s[2])/s[4])**2<=1;
+    let c=false;const P=s[1];for(let i=0,j=P.length-1;i<P.length;j=i++){const[xi,yi]=P[i],[xj,yj]=P[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c};
+  const force=[];
+  sp.forEach(s=>{if(s[0]==='m')return;const tag=s[s.length-1],f=s[0]==='p'?s[2]:s[0]==='c'?s[4]:s[5];
+    if(tag==='eye'||tag==='nose'||tag==='bl'){force.push([s,f,tag]);return}
+    for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(inside(s,(x+.5)*cs,(y+.5)*cs))G[y][x]=f});
+  force.forEach(([s,f,tag])=>{const cx=s[0]==='p'?s[1].reduce((a,p)=>a+p[0],0)/s[1].length:s[1],cy=s[0]==='p'?s[1].reduce((a,p)=>a+p[1],0)/s[1].length:s[2];
+    const gx=Math.min(N-1,Math.floor(cx/cs)),gy=Math.min(N-1,Math.floor(cy/cs));let hit=false;
+    for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(inside(s,(x+.5)*cs,(y+.5)*cs)){G[y][x]=f;hit=true}
+    if(!hit){G[gy][gx]=f;if(tag==='eye'&&gy+1<N)G[gy+1][gx]=f}
+    else if(tag==='eye'&&gy+1<N&&G[gy+1][gx]!==f)G[gy+1][gx]=f});
+  const has=(x,y)=>y>=0&&y<N&&x>=0&&x<N&&G[y][x];let o='',c='';
+  for(let y=-1;y<=N;y++)for(let x=-1;x<=N;x++)if(!has(x,y)&&(has(x+1,y)||has(x-1,y)||has(x,y+1)||has(x,y-1)))o+=`<rect x="${x}" y="${y}" width="1.02" height="1.02"/>`;
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(G[y][x])c+=`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${G[y][x]}"/>`;
+  out=`<svg viewBox="-1.5 -1.5 17 17" shape-rendering="crispEdges" aria-hidden="true"><g fill="#3A2E28">${o}</g>${c}</svg>`;
+}
+return AVA2_CACHE[key]=out}
 let AVA_STYLE='outline';
-const avaHtml=(k,cls='',st)=>{const a=ANIMALS[k]||ANIMALS.cat;st=st||AVA_STYLE;return `<span class="ava ${cls} st-${st}" style="background:${st==='sticker'?'transparent':a.bg}">${animalSvg(k,st)}</span>`};
+const avaHtml=(k,cls='',st)=>{const a=ANIMALS[k]||ANIMALS.cat;st=st||AVA_STYLE;return `<span class="ava ${cls} st-${st}" style="background:${st==='sticker'||['geo','pixel','paper'].includes(st)?'transparent':a.bg}">${animalSvg(k,st)}</span>`};
 
 const edbar=(ea,da,id,extra='',el='編輯')=>`<div class="edbar edit-only">${extra}<button class="btn sm" data-act="${ea}" data-id="${id}">${ic('pencil')}${el}</button><button class="btn sm danger" data-act="${da}" data-id="${id}">${ic('trash')}刪除</button></div>`;
 const ic=(n,c='')=>`<svg class="i ${c}" viewBox="0 0 24 24">${IC[n]||IC.pin}</svg>`;
@@ -1540,6 +1622,7 @@ function syncDays(t){
   if(t.days.length>n)t.days.length=n;
 }
 const dayDate=(t,i)=>addDays(t.start,i);
+const fgOn=h=>{const m=String(h||'').trim().match(/^#?([0-9a-f]{3}|[0-9a-f]{6})$/i);if(!m)return '#fff';let x=m[1];if(x.length===3)x=x.split('').map(c=>c+c).join('');const f=i=>{const v=parseInt(x.substr(i,2),16)/255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4};const L=.2126*f(0)+.7152*f(2)+.0722*f(4);return 1.05/(L+.05)<3?'#2B2A28':'#fff'};
 const cat=id=>T().categories.find(c=>c.id===id)||{id:'_',name:'未分類',color:'#7D665D',icon:'pin'};
 function resolve(st){
   const t=T();
@@ -1709,7 +1792,7 @@ function makeMap(el,center,zoom){
   m.on('click focus',()=>m.scrollWheelZoom.enable()); m.on('mouseout',()=>m.scrollWheelZoom.disable());
   return m;
 }
-function mkIcon(color,inner,cls='',delay=0){const big=cls.includes('big');const s=big?36:30,ext=big?7.5:6;return L.divIcon({className:'',html:`<div class="mk ${cls}" style="--c:${color};animation-delay:${delay}ms">${inner}</div>`,iconSize:[s,s],iconAnchor:[s/2,s+ext],popupAnchor:[0,-s-ext+2]})}
+function mkIcon(color,inner,cls='',delay=0){const big=cls.includes('big');const s=big?36:30,ext=big?7.5:6;return L.divIcon({className:'',html:`<div class="mk ${cls}" style="--c:${color};--cfg:${fgOn(color)};animation-delay:${delay}ms">${inner}</div>`,iconSize:[s,s],iconAnchor:[s/2,s+ext],popupAnchor:[0,-s-ext+2]})}
 function popHtml(r){return `<div class="mpop"><small>${esc(r.cat||'')}</small><b>${esc(r.name)}</b>${r.local?`<small>${esc(r.local)}</small>`:''}<br><a href="${esc(r.url||gmap(r.lat,r.lng))}" target="_blank" rel="noopener">在 Google Maps 開啟 →</a></div>`}
 let heroMap,heroLayer,dayMap,dayLayer,dayMarkers={},dayFitState=null,lastFitDay=-1;
 
@@ -1724,7 +1807,7 @@ function renderHeroMap(){
   t.hotels.forEach(h=>{if(!hasLL(h))return;L.marker([h.lat,h.lng],{icon:mkIcon('#FFD866',ic('bed'),'home big'),zIndexOffset:500}).bindPopup(popHtml({name:h.name,local:h.address,lat:h.lat,lng:h.lng,cat:'住宿'})).addTo(heroLayer)});
   $('#heroMapLabel').textContent=(t.cityLocal||t.city||'CITY').toUpperCase()+' · MAP';
   const cj=$('#cityJump');if(cj)cj.innerHTML=multiCity()?t.cities.map(c=>`<button class="chip" data-act="city-jump" data-id="${c.id}">${ic('pin')}${esc(c.name)}</button>`).join(''):'';
-  $('#heroLegend').innerHTML=t.categories.map(c=>`<button class="chip ${hidden.has(c.id)?'off':''}" style="--c:${c.color}" data-act="legend" data-id="${c.id}"><span class="dot"></span>${esc(c.name)}</button>`).join('');
+  $('#heroLegend').innerHTML=t.categories.map(c=>`<button class="chip ${hidden.has(c.id)?'off':''}" style="--c:${c.color};--cfg:${fgOn(c.color)}" data-act="legend" data-id="${c.id}"><span class="dot"></span>${esc(c.name)}</button>`).join('');
 }
 function focusHero(lat,lng){if(!heroMap)return;if(!mapOpen('hero'))setMap('hero',true);if(layout()==='tabs'){if(S.ui.view!=='overview')location.hash='#overview';else window.scrollTo({top:0,behavior:'smooth'})}else document.getElementById('overview').scrollIntoView({behavior:'smooth'});setTimeout(()=>{heroMap.flyTo([lat,lng],16,{duration:.8});heroLayer.eachLayer(l=>{const p=l.getLatLng();if(Math.abs(p.lat-lat)<1e-6&&Math.abs(p.lng-lng)<1e-6)setTimeout(()=>l.openPopup(),850)})},350)}
 
@@ -1936,7 +2019,7 @@ function renderDays(){
   if(actMode()){const pl=actualList(day).map(st=>isLog(st)?logPlace(st):(st.act==='y'?resolve(st):null)).filter(r=>r&&hasLL(r));$('#dayHead').innerHTML=dayHeadHtml(i,pl);$('#dayLeft').innerHTML=renderActual(i);renderDayMap();return}
   const pts=[];let n=0,dist=0;
   const card=(st,r,cand,mv)=>{const note=st.note||r.note||'';return `${mv||''}<div class="scard ${cand?'cand':''}${r.must?' is-must':''}" data-act="stop-focus" data-id="${st.id}">
-        <div class="row1"><span class="grip" title="拖曳調整順序"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.2"/><circle cx="15" cy="6" r="1.2"/><circle cx="9" cy="12" r="1.2"/><circle cx="15" cy="12" r="1.2"/><circle cx="9" cy="18" r="1.2"/><circle cx="15" cy="18" r="1.2"/></svg></span><span class="cat-ic" style="--c:${r.color};${r.home?'color:var(--ink)':''}">${ic(r.icon)}</span><h4>${esc(r.name)}</h4>${st.movedTo!=null?`<span class="tag dash">改到 DAY ${st.movedTo+1}</span>`:''}</div>
+        <div class="row1"><span class="grip" title="拖曳調整順序"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.2"/><circle cx="15" cy="6" r="1.2"/><circle cx="9" cy="12" r="1.2"/><circle cx="15" cy="12" r="1.2"/><circle cx="9" cy="18" r="1.2"/><circle cx="15" cy="18" r="1.2"/></svg></span><span class="cat-ic" style="--c:${r.color};--cfg:${fgOn(r.color)};${r.home?'color:var(--ink)':''}">${ic(r.icon)}</span><h4>${esc(r.name)}</h4>${st.movedTo!=null?`<span class="tag dash">改到 DAY ${st.movedTo+1}</span>`:''}</div>
         ${r.local?`<div class="sub">${esc(r.local)}</div>`:''}
         ${note?`<div class="note">${esc(note)}</div>`:''}
         <div class="cfoot">${r.station?`<span class="sub stn">${ic('route')}${esc(r.station)}</span>`:'<span></span>'}<span class="acts"><button class="ibtn sm plain copy" data-act="copy-name" data-v="${esc(r.name)}" title="複製名稱">${ic('copy')}</button><a class="ibtn sm plain" href="${esc(r.url||(hasLL(r)?gmap(r.lat,r.lng):'#'))}" target="_blank" rel="noopener" title="Google Maps" data-stop>${ic('nav')}</a></span></div>
@@ -1945,12 +2028,12 @@ function renderDays(){
   let lastRank=-1;
   let prevR=null;const rows=stops.map(st=>{const r=resolve(st);let num='·';const mv=moveHtml(st,prevR,r);if(hasLL(r)){n++;num=n;if(pts.length)dist+=km(pts[pts.length-1],r);pts.push(r);prevR=r}
     const lab=whenLabel(st),isSlot=!st.time,rk=stopRank(st),warn=hasWhen(st)&&rk<lastRank;if(hasWhen(st))lastRank=Math.max(lastRank,rk);
-    return `<li class="stop${st.act==='n'?' skipped':''}" data-sid="${st.id}" style="--c:${r.color}">
+    return `<li class="stop${st.act==='n'?' skipped':''}" data-sid="${st.id}" style="--c:${r.color};--cfg:${fgOn(r.color)}">
       <div class="tm ${warn?'warn':''}" ${warn?'title="這個時間比上一站早，順序可能要再調整"':''}>${!lab?'<span class="nt">—</span>':isSlot?`<span class="slot">${esc(lab)}</span>`:esc(lab)}</div>
       <div class="rail"><span class="pin" style="${r.home?'color:var(--ink)':''}">${num}</span></div>
       <div class="cwrap">${card(st,r,false,mv)}</div></li>`}).join('');
   const candHtml=day.stops.some(s=>!s.log)?`<div class="cands" data-dz="cand"><div class="cands-h">${ic('pin')}<b>候選景點 ${cands.length}</b><span>長按（電腦直接拖）往上拉就能排進行程</span></div>
-      <div class="cand-grid dz-list">${cands.map(st=>{const r=resolve(st);return `<div class="stop" data-sid="${st.id}" style="--c:${r.color}">${card(st,r,true)}</div>`}).join('')||'<div class="cand-empty">把行程拖到這裡可以改回候選</div>'}</div></div>`:'';
+      <div class="cand-grid dz-list">${cands.map(st=>{const r=resolve(st);return `<div class="stop" data-sid="${st.id}" style="--c:${r.color};--cfg:${fgOn(r.color)}">${card(st,r,true)}</div>`}).join('')||'<div class="cand-empty">把行程拖到這裡可以改回候選</div>'}</div></div>`:'';
   const far=dist>15;
   $('#dayHead').innerHTML=dayHeadHtml(i,pts);
   $('#dayLeft').innerHTML=`
@@ -2002,9 +2085,9 @@ function renderActual(i){
       return `<li class="stop alog" data-aid="${st.id}" data-sid="${st.id}" style="--c:${pl&&pl.color||'var(--muted)'}"><div class="tm">${st.at?esc(st.at)+lateTag(st.at,st.early):'<span class="nt">—</span>'}</div><div class="rail"><span class="pin lpin">${ll?n:'✎'}</span></div>
         <div class="scard" data-act="act-log" data-id="${st.id}"><div class="row1"><span class="grip" title="拖曳調整順序"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.2"/><circle cx="15" cy="6" r="1.2"/><circle cx="9" cy="12" r="1.2"/><circle cx="15" cy="12" r="1.2"/><circle cx="9" cy="18" r="1.2"/><circle cx="15" cy="18" r="1.2"/></svg></span>${pl&&pl.name?`<span class="cat-ic" style="--c:${pl.color||'#3B3431'}">${ic(pl.icon||'pin')}</span><h4>${esc(pl.name)}</h4>${st.from?`<span class="tag dash">從 DAY ${(findStop(st.from)||{i:-1}).i+1} 搬來</span>`:''}`:`<h4 class="ltext">${esc(st.text||'')}</h4>`}<span class="acts">${ll?`<a class="ibtn sm plain" href="${esc(pl.url||gmap(pl.lat,pl.lng))}" target="_blank" rel="noopener" title="Google Maps">${ic('nav')}</a>`:''}<button class="ibtn sm plain" data-act="act-log" data-id="${st.id}" title="編輯">${ic('pencil')}</button></span></div>${pl&&pl.name&&st.text?`<div class="note ltext">${esc(st.text)}</div>`:''}</div></li>`}
     const r=resolve(st),ll=hasLL(r),mvA=moveHtml(st,prevA,r);if(ll){n++;prevA=r}const pt=whenLabel(st),moved=st.at&&st.at!==st.time;
-    return `<li class="stop ${st.act==='y'?'done':'pending'}" data-aid="${st.id}" data-sid="${st.id}" style="--c:${r.color}"><div class="tm">${st.at?`${esc(st.at)}${lateTag(st.at,st.early)}${moved&&pt?`<s>${esc(pt)}</s>`:''}`:pt?(st.time?esc(pt):`<span class="slot">${esc(pt)}</span>`):'<span class="nt">—</span>'}</div>
+    return `<li class="stop ${st.act==='y'?'done':'pending'}" data-aid="${st.id}" data-sid="${st.id}" style="--c:${r.color};--cfg:${fgOn(r.color)}"><div class="tm">${st.at?`${esc(st.at)}${lateTag(st.at,st.early)}${moved&&pt?`<s>${esc(pt)}</s>`:''}`:pt?(st.time?esc(pt):`<span class="slot">${esc(pt)}</span>`):'<span class="nt">—</span>'}</div>
       <div class="rail"><span class="pin" style="${r.home?'color:var(--ink)':''}">${ll?n:'·'}</span></div>
-      <div class="cwrap">${mvA}<div class="scard${r.must?' is-must':''}" data-act="act-focus" data-id="${st.id}"><div class="row1"><span class="grip" title="拖曳調整順序"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.2"/><circle cx="15" cy="6" r="1.2"/><circle cx="9" cy="12" r="1.2"/><circle cx="15" cy="12" r="1.2"/><circle cx="9" cy="18" r="1.2"/><circle cx="15" cy="18" r="1.2"/></svg></span><span class="cat-ic" style="--c:${r.color}">${ic(r.icon)}</span><h4>${esc(r.name)}</h4></div>
+      <div class="cwrap">${mvA}<div class="scard${r.must?' is-must':''}" data-act="act-focus" data-id="${st.id}"><div class="row1"><span class="grip" title="拖曳調整順序"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.2"/><circle cx="15" cy="6" r="1.2"/><circle cx="9" cy="12" r="1.2"/><circle cx="15" cy="12" r="1.2"/><circle cx="9" cy="18" r="1.2"/><circle cx="15" cy="18" r="1.2"/></svg></span><span class="cat-ic" style="--c:${r.color};--cfg:${fgOn(r.color)}">${ic(r.icon)}</span><h4>${esc(r.name)}</h4></div>
         ${st.anote?`<div class="note">${esc(st.anote)}</div>`:''}
         ${!st.act&&r.station?`<div class="sub stn">${ic('route')}${esc(r.station)}</div>`:''}
         <div class="cfoot">${st.act?(r.station?`<span class="sub stn">${ic('route')}${esc(r.station)}</span>`:'<span></span>'):`<div class="actbar"><button type="button" class="btn sm" data-act="act-set" data-v="y" data-id="${st.id}">${ic('check')}有去</button><button type="button" class="btn sm ghost" data-act="act-set" data-v="n" data-id="${st.id}">沒去</button></div>`}<span class="acts">${ll?`<a class="ibtn sm plain" href="${esc(r.url||gmap(r.lat,r.lng))}" target="_blank" rel="noopener" title="Google Maps">${ic('nav')}</a>`:''}<button class="ibtn sm plain" data-act="act-edit" data-id="${st.id}" title="修改實際時間／備註">${ic('pencil')}</button></span></div></div></div></li>`}).join('');
@@ -2153,12 +2236,12 @@ function renderSpots(){
   const stKey=x=>String(x.station||'').split(/[・\s]/)[0];const stations=[...new Set(t.spots.map(stKey).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'zh-Hant'));const sf=stations.includes(S.ui.spotStation)?S.ui.spotStation:'';
   const list=t.spots.filter(s=>(!sf||stKey(s)===sf)&&(sc==='all'||((spotCity(s)||{}).id===sc))&&(f==='all'||s.cat===f)&&(!must||s.must)&&(!q||(s.name+' '+(s.local||'')+' '+(s.note||'')).toLowerCase().includes(q)));
   const chips=`<button class="chip ${f==='all'?'on':''}" data-act="cat-filter" data-id="all">全部 <small>${t.spots.length}</small></button>`+
-    t.categories.map(c=>`<button class="chip ${f===c.id?'on':''}" style="--c:${c.color}" data-act="cat-filter" data-id="${c.id}"><span class="dot"></span>${esc(c.name)} <small>${t.spots.filter(s=>s.cat===c.id).length}</small></button>`).join('');
-  const cards=list.map(s=>{const c=cat(s.cat),dz=sched[s.id]?[...sched[s.id]].sort():[];return `<article class="spot" style="--c:${c.color}">
+    t.categories.map(c=>`<button class="chip ${f===c.id?'on':''}" style="--c:${c.color};--cfg:${fgOn(c.color)}" data-act="cat-filter" data-id="${c.id}"><span class="dot"></span>${esc(c.name)} <small>${t.spots.filter(s=>s.cat===c.id).length}</small></button>`).join('');
+  const cards=list.map(s=>{const c=cat(s.cat),dz=sched[s.id]?[...sched[s.id]].sort():[];return `<article class="spot" style="--c:${c.color};--cfg:${fgOn(c.color)}">
     <div class="spot-top"><span class="ci">${ic(c.icon)}</span><div style="min-width:0;flex:1"><h4>${esc(s.name)}</h4><div class="lc">${esc(s.local||'')}</div>${s.station?`<div class="lc stn">${ic('route')}${esc(s.station)}</div>`:''}</div><button class="ibtn sm plain copy on-color" data-act="copy-name" data-v="${esc(s.name)}" title="複製名稱">${ic('copy')}</button>${s.must?'<span class="must">必去</span>':''}</div>
     <div class="spot-body">
       ${s.note?`<p class="note">${esc(s.note)}</p>`:''}
-      <div class="meta"><span class="tag plain" style="border-color:${c.color};color:${c.color}">${esc(c.name)}</span>${dz.map(n=>`<span class="tag dash">DAY ${n}</span>`).join('')}${hasLL(s)?'':'<span class="tag ice">未設定座標</span>'}</div>
+      <div class="meta"><span class="tag plain" style="border-color:${c.color};color:color-mix(in srgb,${c.color} 60%,var(--ink))">${esc(c.name)}</span>${dz.map(n=>`<span class="tag dash">DAY ${n}</span>`).join('')}${hasLL(s)?'':'<span class="tag ice">未設定座標</span>'}</div>
       <div class="spot-foot">
         ${hasLL(s)?`<button class="btn sm" data-act="spot-focus" data-id="${s.id}">${ic('pin')}地圖</button>`:''}${hasLL(s)||s.url?`<a class="btn sm ghost" href="${esc(s.url||gmap(s.lat,s.lng))}" target="_blank" rel="noopener">${ic('nav')}Google</a>`:''}
       </div>
@@ -2772,7 +2855,7 @@ function renderDrawer(){
       <p class="hint" style="margin:8px 0 0">只有一個城市時跟原本一樣。加入第二個城市並勾選日子後，天氣會分城市顯示、每日分頁會標出城市。</p>
     </div>
     <div class="dr-sec owner-only"><h4><span class="mono">03</span>景點類別 <button class="btn sm" style="margin-left:auto" data-act="cat-add">${ic('plus')}新增</button></h4>
-      ${t.categories.map(c=>`<div class="cat-row"><span class="cat-ic" style="--c:${c.color}">${ic(c.icon)}</span><span>${esc(c.name)} <small class="mono" style="color:var(--muted)">${t.spots.filter(s=>s.cat===c.id).length}</small></span><button class="ibtn sm plain" data-act="cat-edit" data-id="${c.id}">${ic('pencil')}</button><button class="ibtn sm plain" data-act="cat-del" data-id="${c.id}">${ic('trash')}</button></div>`).join('')||'<div class="hint">還沒有類別</div>'}
+      ${t.categories.map(c=>`<div class="cat-row"><span class="cat-ic" style="--c:${c.color};--cfg:${fgOn(c.color)}">${ic(c.icon)}</span><span>${esc(c.name)} <small class="mono" style="color:var(--muted)">${t.spots.filter(s=>s.cat===c.id).length}</small></span><button class="ibtn sm plain" data-act="cat-edit" data-id="${c.id}">${ic('pencil')}</button><button class="ibtn sm plain" data-act="cat-del" data-id="${c.id}">${ic('trash')}</button></div>`).join('')||'<div class="hint">還沒有類別</div>'}
     </div>
     <div class="dr-sec owner-only"><h4><span class="mono">04</span>旅伴 <button class="btn sm" style="margin-left:auto" data-act="mem-add">${ic('plus')}新增</button></h4>
       ${t.members.map(m=>`<div class="cat-row">${avaHtml(m.animal,'sm')}<span>${esc(m.name)}</span><button class="ibtn sm plain" data-act="mem-edit" data-id="${m.id}">${ic('pencil')}</button><button class="ibtn sm plain" data-act="mem-del" data-id="${m.id}">${ic('trash')}</button></div>`).join('')}
