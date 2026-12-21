@@ -595,6 +595,21 @@ body.tabs .sec[data-view]:not([data-view="overview"]).show{padding-top:22px}
 .mate .ava{animation:hop .6s cubic-bezier(.3,1.4,.5,1) backwards;animation-delay:calc(var(--i,0)*90ms + 200ms)}
 @keyframes hop{0%{transform:translateY(10px) scale(.7);opacity:0}100%{transform:none;opacity:1}}
 
+.count.tkt{padding:0;display:flex;overflow:hidden;min-height:128px;clip-path:inset(0 round var(--r-md))}
+.tk-main{flex:1;min-width:0;padding:14px 10px 14px 16px;display:flex;flex-direction:column;justify-content:space-between;gap:6px}
+.count .tk-eb{font-family:var(--f-num);font-size:10.5px;letter-spacing:.12em;color:var(--pop-ink);font-weight:700;text-transform:uppercase;white-space:nowrap}
+.count .tk-num{font-family:var(--f-num);font-weight:800;font-variant-numeric:tabular-nums;line-height:1;color:var(--deep);font-size:clamp(24px,calc(148px / var(--len,4)),40px);letter-spacing:-.01em;white-space:nowrap}
+.count .tk-sub{font-family:var(--f-num);font-size:12.5px;letter-spacing:.08em;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tk-stub{position:relative;flex:none;width:44px;border-left:1.5px dashed var(--ink);display:flex;align-items:center;justify-content:center}
+.tk-stub span{writing-mode:vertical-rl;font-family:var(--f-num);font-weight:700;font-size:12px;letter-spacing:.16em;color:var(--ink)}
+.tk-stub::before,.tk-stub::after{content:'';position:absolute;left:-10px;width:18px;height:18px;border-radius:50%;background:var(--bg);border:1.5px solid var(--ink)}
+.tk-stub::before{top:-11px}.tk-stub::after{bottom:-11px}
+
+.fl:not(.m-plane) .fl-line svg.i{transform:translateX(-50%);width:18px;height:18px;top:-10px}
+.fl-tag{font-style:normal;display:inline-block;margin-left:6px;padding:0 7px;border-radius:999px;border:1px solid color-mix(in srgb,var(--fg) 40%,transparent);letter-spacing:.04em;text-transform:none}
+.fl-ex{justify-content:flex-start;gap:16px;margin-top:6px;padding-top:6px;border-top:1px dashed color-mix(in srgb,var(--fg) 30%,transparent)}
+.fl-ex b{font-family:inherit;font-size:12.5px;font-weight:700}
+.fl:not(.m-plane) .fl-pt span{letter-spacing:.04em;font-size:12.5px}
 /* avatar styles */
 .imp-dup{display:block;margin-top:8px;padding:8px 10px;border:1.3px dashed var(--hair);border-radius:12px;font-size:12.5px;color:var(--ink2);cursor:pointer}.imp-dup input{accent-color:var(--ink);margin-right:4px}.imp-dup small{color:var(--muted)}
 .cat-sync{display:flex;gap:10px;align-items:flex-start;margin-top:10px;padding:10px 12px;border:1.3px solid var(--hair);border-radius:14px;background:var(--paper);cursor:pointer}.cat-sync input{margin-top:3px;accent-color:var(--ink)}.cat-sync b{display:block;font-size:13px}.cat-sync small{font-size:11px;color:var(--muted)}
@@ -1090,8 +1105,8 @@ input[type=date],input[type=time]{cursor:pointer}
 
   <section class="sec" id="flights" data-view="overview">
     <div class="sec-head">
-      <div><span class="eyebrow">01 · Flights</span><h2>航班小卡</h2></div>
-      <div class="sec-tools"><button class="btn sm" data-act="fl-collapse" id="flToggle">收合</button><button class="btn sm edit-only" data-act="flight-add">＋ 航班</button><button class="btn sm edit-only" data-act="transfer-add">＋ 接送／交通</button></div>
+      <div><span class="eyebrow">01 · Transport</span><h2>交通小卡</h2></div>
+      <div class="sec-tools"><button class="btn sm" data-act="fl-collapse" id="flToggle">收合</button><button class="btn sm edit-only" data-act="flight-add">＋ 交通</button><button class="btn sm edit-only" data-act="transfer-add">＋ 接送／交通</button></div>
     </div>
     <div id="flightsBody"></div>
   </section>
@@ -1399,6 +1414,8 @@ list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
 table:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/>',
 map:'<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/>',
 expand:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+ train:'<path d="M1.5 16V9.5a2 2 0 0 1 2-2H14c3 0 5.8 2.6 8 6.5v2z"/><path d="M4.5 11h2.5M9.5 11h2.5"/><circle cx="6" cy="18" r="1.2"/><circle cx="11" cy="18" r="1.2"/><circle cx="17" cy="18" r="1.2"/><path d="M1 21h22"/>',
+ bus:'<path d="M3 17V7a2 2 0 0 1 2-2h12.5a2 2 0 0 1 1.9 1.4L21 11v6z"/><path d="M6 9h3M11 9h3M16 9h2.5M3 13h18"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>',
  plane:'<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>',
  calendar:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
  pin:'<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/>',
@@ -1861,10 +1878,13 @@ function renderNotice(){
 /* ================= hero ================= */
 function countdown(t){
   const today=todayIso();const d=diffDays(today,t.start);const total=diffDays(t.start,t.end)+1;
-  if(d>0)return{big:d,txt:`距離 ${md(t.start)} 出發還有幾天`,tag:'COUNTDOWN'};
-  if(today<=t.end)return{big:diffDays(t.start,today)+1,txt:`旅程第幾天（共 ${total} 天）`,tag:'ON TRIP'};
-  return{big:'✓',txt:'旅程結束，下次見',tag:'DONE'};
+  if(d>0)return{big:d,pre:'D-',txt:`距離 ${md(t.start)} 出發還有幾天`,tag:'BOARDING IN'};
+  if(today<=t.end)return{big:diffDays(t.start,today)+1,pre:'DAY ',txt:`旅程第幾天（共 ${total} 天）`,tag:'ON TRIP'};
+  return{big:'✓',pre:'',txt:'旅程結束，下次見',tag:'HOME'};
 }
+function tkRoute(t){const L=t.flights||[],f=L.find(x=>x.dir==='去程')||L[0];
+  if(f&&tmode(f).v==='plane'&&f.from&&f.to)return `${esc(String(f.from).toUpperCase())} → ${esc(String(f.to).toUpperCase())}`;
+  if(f&&f.fromCity&&f.toCity)return `${esc(f.fromCity)} → ${esc(f.toCity)}`;return esc(t.cityLocal||t.city||'')}
 function renderHero(){
   const t=T(),c=countdown(t),nights=diffDays(t.start,t.end);
   document.title=`${t.name}｜${t.start.replace(/-/g,'.')}—${md(t.end)}`;
@@ -1878,17 +1898,19 @@ function renderHero(){
     <button class="ibtn sm edit-only owner-only" style="position:absolute;right:18px;top:18px;z-index:2;color:var(--ink)" data-act="trip-edit">${ic('pencil')}</button>
   </div>
   <div class="hero-row">
-    <div class="count" data-act="reflip" title="點一下再翻一次"><span class="tag tag-sm">${c.tag}</span>${typeof c.big==="number"?`<div class="flipnum" data-v="${c.big}">${String(c.big).padStart(2,"0").split("").map(()=>`<span class="fd"><span class="h t"><i>0</i></span><span class="h b"><i>0</i></span><span class="h ft"><i>0</i></span><span class="h fb"><i>0</i></span></span>`).join("")}</div>`:`<b>${c.big}</b>`}<span>${c.txt}</span></div>
+    <div class="count tkt" data-act="reflip" title="點一下再數一次"><div class="tk-main"><span class="tk-eb">${c.tag}</span><span class="tk-num" data-v="${typeof c.big==='number'?c.big:''}" data-pre="${c.pre}" style="--len:${(c.pre+c.big).length}">${c.pre}${c.big}</span><span class="tk-sub">${tkRoute(t)}</span></div><div class="tk-stub"><span>${t.start.slice(5).replace('-','.')}</span></div></div>
     <div class="now-w" id="nowW"><small>${esc(t.city)}現在</small><div class="t">${ic('cloud')}<span>--°</span></div><small>載入天氣中…</small></div>
   </div>
   <div class="crew"><div class="crew-top"><span class="eyebrow">Travel Crew · ${t.members.length}</span><span class="hint edit-only owner-only" style="margin-left:auto">點頭像改名／換動物，右上 × 刪除</span><span class="hint edit-only non-owner" style="margin-left:auto">新增／刪除旅伴需主辦人登入</span></div>
     <div class="crew-list">${t.members.map((m,i)=>`<button class="mate ${myId()===m.id?'me':''}" style="--i:${i}" data-act="mate" data-id="${m.id}" title="${esc(m.name)}">${avaHtml(m.animal)}<span class="nm">${esc(m.name)}</span><span class="mate-x edit-only owner-only" data-act="mem-del" data-id="${m.id}" title="刪除旅伴">${ic('x')}</span></button>`).join('')}
     <button class="mate add edit-only owner-only" data-act="mem-add"><span class="ava">${ic('plus')}</span><span class="nm">新增</span></button></div></div>
   <div class="greet">${esc(t.greeting||'')}</div>`;
-  const fv=String(c.big);if(fv!==lastFlip){lastFlip=fv;runFlip(false)}else runFlip(true);
+  const fv=String(c.big);if(fv!==lastFlip){lastFlip=fv;runTick()}
 }
 let lastFlip=null;
 const reduceMotion=()=>window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+function runTick(){const el=$('.tk-num');if(!el||!el.dataset.v||reduceMotion())return;const n=+el.dataset.v,pre=el.dataset.pre||'',t0=performance.now(),dur=Math.min(900,300+n*20);
+  const f=now=>{const p=Math.min(1,(now-t0)/dur),v=Math.round(n*(1-Math.pow(1-p,3)));el.textContent=pre+v;if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
 function runFlip(instant){
   const box=$('.flipnum');if(!box)return;const digits=String(box.dataset.v).padStart(2,'0').split('').map(Number);
   $$('.fd',box).forEach((fd,i)=>{const [t,b,ft,fb]=$$('.h i',fd);const target=digits[i];
@@ -1907,26 +1929,31 @@ function renderFlights(){
   $('#flToggle').innerHTML=col?`${ic('plus')}展開`:`<svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg>收合`;
   const term=(c,x)=>`${esc(c||'')}${x?`<b>${esc(x)}</b>`:''}`;
   if(col){
-    $('#flightsBody').innerHTML=`<div class="card fl-mini">${t.flights.map(f=>`<div class="row"><span class="tag ${f.dir==='回程'?'ice':''}">${esc(f.dir)}</span><span class="num">${f.date?md(f.date):''}</span><span class="num">${esc(f.code)}</span><span class="num">${esc(f.dep||'--:--')} → ${esc(f.arr||'--:--')}</span><span class="rt">${esc(f.from)} → ${esc(f.to)}</span></div>`).join('')||'<div class="row hint">還沒有航班</div>'}
+    $('#flightsBody').innerHTML=`<div class="card fl-mini">${t.flights.map(f=>`<div class="row"><span class="tag ${f.dir==='回程'?'ice':''}">${esc(f.dir||tmode(f).l)}</span><span class="num">${f.date?md(f.date):''}</span><span class="num">${esc(f.code)}</span><span class="num">${esc(f.dep||'--:--')} → ${esc(f.arr||'--:--')}</span><span class="rt">${tmode(f).v==='plane'?`${esc(f.from)} → ${esc(f.to)}`:`${esc(tmode(f).l)}｜${esc(f.fromCity||'')} → ${esc(f.toCity||'')}`}</span></div>`).join('')||'<div class="row hint">還沒有交通資料</div>'}
       ${t.transfers.length?`<div class="row hint">${ic('car')}另有 ${t.transfers.length} 筆接送／交通：${t.transfers.map(x=>esc(x.label)).join('、')}</div>`:''}</div>`;
     return;
   }
-  const fl=t.flights.map((f,i)=>`<article class="swatch fl ${esc(f.style||(i%2?'sky':'pop'))}">
+  const fl=t.flights.map((f,i)=>{const m=tmode(f),pl=m.v==='plane',dir=f.dir&&f.dir!=='國內段'?esc(f.dir):'';
+    const head=pl?`${dir} · ${esc(f.airline||'')}`:[dir,m.n+(f.mode==='bus'&&f.airline?` · ${esc(f.airline)}`:'')].filter(Boolean).join(' · ')+(f.trainType?`<em class="fl-tag">${esc(f.trainType)}</em>`:'');
+    const mid=m.v==='car'?esc(f.duration||'自駕'):m.v==='hsr'||m.v==='tra'?(f.code?esc(f.code)+(/車次/.test(f.code)?'':' 車次'):'車次未定'):esc(f.code||(pl?'航班未定':'班次未定'));
+    const ex=m.v==='hsr'||m.v==='tra'?[f.carNo&&`車廂 <b>${esc(f.carNo)}</b>`,f.seat&&`座位 <b>${esc(f.seat)}</b>`]:m.v==='car'?[f.rental&&`租車 <b>${esc(f.rental)}</b>`,f.pickup&&`取車 <b>${esc(f.pickup)}</b>`]:[];
+    const exs=ex.filter(Boolean);
+    return `<article class="swatch fl m-${m.v} ${esc(f.style||(i%2?'sky':'pop'))}">
     <div class="fl-in">
-      <div class="fl-head"><span>${esc(f.dir)} · ${esc(f.airline||'')}</span><span>${f.date?`${md(f.date)}（${wk(f.date)}）`:'日期未定'}</span></div>
+      <div class="fl-head"><span>${head}</span><span>${f.date?`${md(f.date)}（${wk(f.date)}）`:'日期未定'}</span></div>
       <div class="fl-main">
-        <div class="fl-pt"><b>${esc(f.dep||'--:--')}</b><span>${esc(f.from||'')}</span></div>
-        <div class="fl-mid"><span class="code">${esc(f.code||'航班未定')}</span><span class="fl-line">${ic('plane')}</span></div>
-        <div class="fl-pt r"><b>${esc(f.arr||'--:--')}</b><span>${esc(f.to||'')}</span></div>
+        <div class="fl-pt"><b>${esc(f.dep||'--:--')}</b><span>${esc(pl?(f.from||''):(f.fromCity||''))}</span></div>
+        <div class="fl-mid"><span class="code">${mid}</span><span class="fl-line">${ic(m.ic)}</span></div>
+        <div class="fl-pt r"><b>${esc(f.arr||'--:--')}</b><span>${esc(pl?(f.to||''):(f.toCity||''))}</span></div>
       </div>
-      <div class="fl-sub"><span>${term(f.fromCity||f.from,f.fromT)}</span><span>${term(f.toCity||f.to,f.toT)}</span></div>
+      ${pl?`<div class="fl-sub"><span>${term(f.fromCity||f.from,f.fromT)}</span><span>${term(f.toCity||f.to,f.toT)}</span></div>`:exs.length?`<div class="fl-sub fl-ex">${exs.map(x=>`<span>${x}</span>`).join('')}</div>`:''}
     </div>
     ${edbar('flight-edit','flight-del',f.id)}
-  </article>`).join('');
+  </article>`}).join('');
   const tr=t.transfers.map(x=>`<div class="transfer card"><span class="ic">${ic('car')}</span><div><b>${esc(x.label)}</b><small>${esc(x.when||'')}</small><div class="hint">${esc(x.note||'')}</div></div>
     <span class="tag ${x.status==='已確認'||x.status==='已付款'?'green':'dash'}">${esc(x.status||'待確認')}</span>
     ${edbar('transfer-edit','transfer-del',x.id)}</div>`).join('');
-  $('#flightsBody').innerHTML=(fl?`<div class="flights">${fl}</div>`:`<div class="empty">還沒有航班。打開編輯模式新增。</div>`)+(tr?`<div class="transfers">${tr}</div>`:'');
+  $('#flightsBody').innerHTML=(fl?`<div class="flights">${fl}</div>`:`<div class="empty">還沒有交通資料。打開編輯模式新增航班、高鐵、台鐵、客運或自駕。</div>`)+(tr?`<div class="transfers">${tr}</div>`:'');
 }
 
 /* ================= weather ================= */
@@ -2509,9 +2536,9 @@ function setMe(id){S.ui.me=S.ui.me||{};S.ui.me[T().id]=id;if(S.ui.exp)S.ui.exp.p
 function syncTripFromFlight(f){
   const t=T();if(!f.date||!CLOUD.owner)return;
   if(f.dir==='去程'&&f.date!==t.start){const len=diffDays(t.start,t.end);
-    confirmBox(`去程航班是 ${md(f.date)}，但旅程出發日是 ${md(t.start)}。<br>要把旅程改成 ${md(f.date)} 出發嗎？倒數天數和每日分頁會一起更新（共 ${len+1} 天不變）。`,()=>{const T1=T();T1.start=f.date;T1.end=addDays(f.date,len);syncDays(T1);commit();toast('旅程日期已更新')},'一起更新',false)}
+    confirmBox(`去程是 ${md(f.date)}，但旅程出發日是 ${md(t.start)}。<br>要把旅程改成 ${md(f.date)} 出發嗎？倒數天數和每日分頁會一起更新（共 ${len+1} 天不變）。`,()=>{const T1=T();T1.start=f.date;T1.end=addDays(f.date,len);syncDays(T1);commit();toast('旅程日期已更新')},'一起更新',false)}
   else if(f.dir==='回程'&&f.date!==t.end&&f.date>=t.start){
-    confirmBox(`回程航班是 ${md(f.date)}，但旅程最後一天是 ${md(t.end)}。<br>要把旅程改成 ${md(f.date)} 回程嗎？${f.date<t.end?'<small>（最後幾天的行程會被移除）</small>':''}`,()=>{const T1=T();T1.end=f.date;syncDays(T1);commit();toast('旅程日期已更新')},'一起更新',false)}
+    confirmBox(`回程是 ${md(f.date)}，但旅程最後一天是 ${md(t.end)}。<br>要把旅程改成 ${md(f.date)} 回程嗎？${f.date<t.end?'<small>（最後幾天的行程會被移除）</small>':''}`,()=>{const T1=T();T1.end=f.date;syncDays(T1);commit();toast('旅程日期已更新')},'一起更新',false)}
 }
 
 /* ================= theme & layout ================= */
@@ -2607,7 +2634,7 @@ function openForm({title,fields,data={},onSave,onDelete,saveLabel='儲存',note}
     else if(el.type==='checkbox')o[k]=el.checked;
     else if(el.type==='number'){o[k]=el.value===''?null:+el.value}
     else o[k]=el.value.trim()});return o};
-  const vis=()=>{const o=collect();$$('[data-when]',form).forEach(el=>{const[k,eq]=el.dataset.when.split('=');if(k==='@late'){const h=+String(o.at||'').split(':')[0];el.style.display=o.at&&h<LATE?'':'none';return}el.style.display=String(o[k])===eq?'':'none'});if(pickMap)setTimeout(()=>pickMap&&pickMap.invalidateSize(),30)};
+  const vis=()=>{const o=collect();$$('[data-when]',form).forEach(el=>{const[k,eq]=el.dataset.when.split('=');if(k==='@late'){const h=+String(o.at||'').split(':')[0];el.style.display=o.at&&h<LATE?'':'none';return}el.style.display=eq.split('|').includes(String(o[k]??''))?'':'none'});if(pickMap)setTimeout(()=>pickMap&&pickMap.invalidateSize(),30)};
   form.addEventListener('change',vis);form.addEventListener('input',e=>{if(e.target.dataset&&e.target.dataset.k==='at')vis()});vis();
   form.addEventListener('click',e=>{const b=e.target.closest('button[type=button]');if(!b)return;
     if(b.dataset.sw){const w=b.parentElement;w.dataset.v=b.dataset.sw;$$('button',w).forEach(x=>x.classList.toggle('on',x===b))}
@@ -2683,8 +2710,19 @@ function setupPicker(d){
 }
 
 /* ================= entity forms ================= */
+const TMODES=[{v:'plane',l:'飛機',ic:'plane',n:''},{v:'hsr',l:'高鐵',ic:'train',n:'高鐵'},{v:'tra',l:'台鐵',ic:'train',n:'台鐵'},{v:'bus',l:'客運',ic:'bus',n:'客運'},{v:'car',l:'自駕',ic:'car',n:'自駕'}];
+const tmode=f=>TMODES.find(m=>m.v===(f.mode||'plane'))||TMODES[0];
 const F={
- flight:[{k:'dir',label:'去／回程',type:'select',opts:['去程','回程','轉機','國內段'].map(v=>({v,l:v}))},{k:'code',label:'航班號碼',ph:'CI 791',mono:1},{k:'airline',label:'航空公司'},{k:'style',label:'卡片配色',type:'select',opts:[['pop','主色（亮色）'],['sky','淺藍'],['leaf','綠'],['sun','奶油黃'],['blush','淡粉'],['paper','白底']].map(([v,l])=>({v,l}))},{k:'from',label:'出發機場代碼',ph:'TPE',mono:1},{k:'fromCity',label:'出發城市'},{k:'to',label:'抵達機場代碼',ph:'HAN',mono:1},{k:'toCity',label:'抵達城市'},{k:'fromT',label:'出發航廈',ph:'T1'},{k:'toT',label:'抵達航廈',ph:'T2'},{k:'date',label:'日期',type:'date',full:1},{k:'dep',label:'起飛時間',type:'time'},{k:'arr',label:'抵達時間',type:'time'}],
+ flight:[{k:'mode',label:'交通方式',type:'select',opts:TMODES.map(m=>({v:m.v,l:m.l}))},{k:'dir',label:'去／回程',type:'select',opts:['去程','回程','轉機','移動','國內段'].map(v=>({v,l:v}))},
+  {k:'code',label:'航班號碼／車次／路線',ph:'CI 791、0613 車次',mono:1,when:{k:'mode',eq:'plane|hsr|tra|bus'}},
+  {k:'airline',label:'航空公司／客運公司',when:{k:'mode',eq:'plane|bus'}},
+  {k:'trainType',label:'車種／座位類型',ph:'自強號、對號座',when:{k:'mode',eq:'hsr|tra'}},
+  {k:'style',label:'卡片配色',type:'select',opts:[['pop','主色（亮色）'],['sky','淺藍'],['leaf','綠'],['sun','奶油黃'],['blush','淡粉'],['paper','白底']].map(([v,l])=>({v,l}))},
+  {k:'from',label:'出發機場代碼',ph:'TPE',mono:1,when:{k:'mode',eq:'plane'}},{k:'fromCity',label:'出發地（城市／車站）',ph:'台北'},{k:'to',label:'抵達機場代碼',ph:'HAN',mono:1,when:{k:'mode',eq:'plane'}},{k:'toCity',label:'抵達地（城市／車站）',ph:'台中'},
+  {k:'fromT',label:'出發航廈',ph:'T1',when:{k:'mode',eq:'plane'}},{k:'toT',label:'抵達航廈',ph:'T2',when:{k:'mode',eq:'plane'}},
+  {k:'carNo',label:'車廂',ph:'7',when:{k:'mode',eq:'hsr|tra'}},{k:'seat',label:'座位',ph:'12A、12B',when:{k:'mode',eq:'hsr|tra'}},
+  {k:'duration',label:'預估車程',ph:'約 2 小時 30 分',when:{k:'mode',eq:'car'}},{k:'rental',label:'租車（公司・車款，選填）',ph:'和運 · Toyota Yaris',when:{k:'mode',eq:'car'}},{k:'pickup',label:'取車地點（選填）',when:{k:'mode',eq:'car'}},
+  {k:'date',label:'日期',type:'date',full:1},{k:'dep',label:'出發時間',type:'time'},{k:'arr',label:'抵達時間',type:'time'}],
  transfer:[{k:'label',label:'名稱',ph:'機場接送／包車／火車',full:1},{k:'when',label:'時間',ph:'2026-12-10 10:45'},{k:'status',label:'狀態',type:'select',opts:['待確認','已確認','已付款'].map(v=>({v,l:v}))},{k:'note',label:'備註',type:'textarea'}],
  hotel:[{k:'name',label:'住宿名稱',full:1},{k:'address',label:'地址',full:1},{k:'checkIn',label:'入住日期',type:'date'},{k:'checkOut',label:'退房日期',type:'date'},{k:'inTime',label:'入住時間',type:'time'},{k:'outTime',label:'退房時間',type:'time'},{k:'booking',label:'訂房編號（會模糊顯示）'},{k:'gmap',label:'Google Maps 連結（選填）',full:1,ph:'https://maps.app.goo.gl/…'},{k:'url',label:'官網／訂房連結',full:1,ph:'https://'},{k:'transit',label:'交通提示',full:1},{k:'roomsTxt',label:'房間分配（一行一間，格式：房名: 人, 人）',type:'textarea',ph:'ROOM 01: 我, 旅伴 A'},{k:'loc',label:'位置',type:'latlng'}],
  day:[{k:'title',label:'當日主題',full:1,ph:'例如：文青・法式街區'},{k:'memo',label:'這天的重點（選填，顯示在主題下方）',full:1,ph:'例如：今天只要吃吃喝喝逛街就好'},{k:'area',label:'主要區域（選填）',full:1,ph:'例如：老城區＋還劍湖周邊'},{k:'tag',label:'小標籤',ph:'散步日／包車／購物'}],
@@ -2970,8 +3008,8 @@ const A={
    confirmBox(front?`在 DAY 1 前面加一天？出發日會改成 ${md(addDays(t.start,-1))}。`:`在最後加一天？回程日會改成 ${md(addDays(t.end,1))}。`,()=>{const T1=T();
      if(front){T1.start=addDays(T1.start,-1);T1.days.unshift({id:uid('d'),title:'',tag:'',stops:[]});S.ui.day=0}else{T1.end=addDays(T1.end,1);syncDays(T1);S.ui.day=T1.days.length-1}
      commit();toast('已新增一天')},'加一天',false)},
- 'flight-add':()=>editSimple('flight','flights',null,'航班',{dir:'去程',style:'coffee',date:T().start}),'flight-edit':el=>editSimple('flight','flights',T().flights.find(x=>x.id===el.dataset.id),'航班'),
- 'flight-del':el=>confirmBox('確定刪除這張航班卡？',()=>{T().flights=T().flights.filter(x=>x.id!==el.dataset.id);commit()},'刪除'),
+ 'flight-add':()=>editSimple('flight','flights',null,'交通',{mode:'plane',dir:'去程',style:'pop',date:T().start}),'flight-edit':el=>editSimple('flight','flights',T().flights.find(x=>x.id===el.dataset.id),'交通'),
+ 'flight-del':el=>confirmBox('確定刪除這張交通卡？',()=>{T().flights=T().flights.filter(x=>x.id!==el.dataset.id);commit()},'刪除'),
  'transfer-add':()=>editSimple('transfer','transfers',null,'接送／交通',{status:'待確認'}),'transfer-edit':el=>editSimple('transfer','transfers',T().transfers.find(x=>x.id===el.dataset.id),'接送／交通'),
  'transfer-del':el=>confirmBox('確定刪除？',()=>{T().transfers=T().transfers.filter(x=>x.id!==el.dataset.id);commit()},'刪除'),
  'spot-station-clear':()=>{S.ui.spotStation='';save();renderSpots()},
