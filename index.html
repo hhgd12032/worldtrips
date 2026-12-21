@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#FAF6EC">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -596,6 +596,7 @@ body.tabs .sec[data-view]:not([data-view="overview"]).show{padding-top:22px}
 @keyframes hop{0%{transform:translateY(10px) scale(.7);opacity:0}100%{transform:none;opacity:1}}
 
 /* avatar styles */
+.imp-dup{display:block;margin-top:8px;padding:8px 10px;border:1.3px dashed var(--hair);border-radius:12px;font-size:12.5px;color:var(--ink2);cursor:pointer}.imp-dup input{accent-color:var(--ink);margin-right:4px}.imp-dup small{color:var(--muted)}
 .cat-sync{display:flex;gap:10px;align-items:flex-start;margin-top:10px;padding:10px 12px;border:1.3px solid var(--hair);border-radius:14px;background:var(--paper);cursor:pointer}.cat-sync input{margin-top:3px;accent-color:var(--ink)}.cat-sync b{display:block;font-size:13px}.cat-sync small{font-size:11px;color:var(--muted)}
 .ava.st-geo,.ava.st-pixel,.ava.st-paper{border:0;background:transparent!important;overflow:visible;border-radius:0}
 .ava.st-geo svg,.ava.st-pixel svg,.ava.st-paper svg{width:100%!important;height:100%!important}
@@ -672,11 +673,13 @@ body.editing .stay-ed{display:block}
   .day-map-wrap{position:relative;top:0;order:-1}
   .day-map{height:300px}
 }
-body{overflow-x:clip}
+html,body{overflow-x:clip;max-width:100%}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .tabbar{transform:translateZ(0);will-change:transform}
 body.typing .tabbar{display:none}
 @media (max-width:640px){
-  .inp,select.inp,textarea.inp,.tadd input,.search input,.conv .inp{font-size:16px}
+  input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select,textarea{font-size:16px!important}
+  .m-body,.modal,.sheet{max-width:100vw;overflow-wrap:anywhere}
   .edbar .btn{flex:1 1 auto;justify-content:center;max-width:none}
   .edbar .btn.sun{flex-basis:100%;margin-right:0}
   .scard{padding:11px 12px}
@@ -1666,20 +1669,23 @@ function fromCloud(t){
   if(c.todoGroups&&c.todos){const items=srt('todos');t.todos=srt('todoGroups').map(g=>({id:g.id,title:g.title,items:items.filter(i=>i.g===g.id).map(i=>{const x=strip(i);delete x.g;return x})}))}
 }
 
-let pushT;
+let pushT,pushFails=0;
 function schedulePush(){if(!CLOUD.ready)return;clearTimeout(pushT);pushT=setTimeout(pushDiff,200)}
 function pushDiff(){
   const t=T();if(!CLOUD.ready||!t||t.id!==CLOUD.tripId)return;
   const docs=toDocs(t),ref=CLOUD.db.collection('trips').doc(CLOUD.tripId),ops=[];
   COLS.forEach(col=>{if(!CLOUD.loaded.has(col))return;const kn=CLOUD.known[col]||(CLOUD.known[col]={}),cur=docs[col];
-    Object.entries(cur).forEach(([id,d])=>{const s=stable(d);if(kn[id]!==s){kn[id]=s;ops.push(['set',ref.collection(col).doc(id),d])}});
-    Object.keys(kn).forEach(id=>{if(!(id in cur)){delete kn[id];ops.push(['del',ref.collection(col).doc(id)])}})});
-  if(CLOUD.owner&&CLOUD.metaLoaded){const m=metaOf(t),s=stable(m);if(s!==CLOUD.knownMeta){CLOUD.knownMeta=s;ops.push(['set',ref,{...m,ownerUid:CLOUD.ownerUid,updatedAt:Date.now()}])}}
+    Object.entries(cur).forEach(([id,d])=>{const s=stable(d);if(kn[id]!==s){ops.push(['set',ref.collection(col).doc(id),d,kn,id,kn[id]]);kn[id]=s}});
+    Object.keys(kn).forEach(id=>{if(!(id in cur)){ops.push(['del',ref.collection(col).doc(id),null,kn,id,kn[id]]);delete kn[id]}})});
+  if(CLOUD.owner&&CLOUD.metaLoaded){const m=metaOf(t),s=stable(m);if(s!==CLOUD.knownMeta){CLOUD.knownMeta=s;ops.push(['set',ref,{...m,ownerUid:CLOUD.ownerUid,updatedAt:Date.now()},null,'meta'])}}
   runOps(ops);
 }
 function runOps(ops){
-  const jobs=[];for(let i=0;i<ops.length;i+=400){const b=CLOUD.db.batch();ops.slice(i,i+400).forEach(([k,r,d])=>k==='set'?b.set(r,d):b.delete(r));jobs.push(b.commit())}
-  return Promise.all(jobs).catch(e=>{console.warn(e);setSync('error');toast('同步失敗：'+(e.code||e.message||'請稍後再試'))});
+  const jobs=[];for(let i=0;i<ops.length;i+=400){const part=ops.slice(i,i+400),b=CLOUD.db.batch();part.forEach(([k,r,d])=>k==='set'?b.set(r,d):b.delete(r));
+    /* 失敗時把這批標回「未同步」，下次會重送，不會只存到一半 */
+    jobs.push(b.commit().catch(e=>{part.forEach(([k,r,d,kn,id,prev])=>{if(id==='meta'){CLOUD.knownMeta=null;return}if(!kn)return;if(prev===undefined)delete kn[id];else kn[id]=prev});throw e}))}
+  return Promise.all(jobs).then(()=>{pushFails=0}).catch(e=>{console.warn(e);setSync('error');pushFails++;
+    if(pushFails<=3){toast('同步失敗，稍後自動重試');setTimeout(schedulePush,3000*pushFails)}else toast('同步失敗：'+(e.code||e.message||'請檢查網路後重新整理'))});
 }
 
 let inboundT,inbound=false;const pendingSec=new Set();
@@ -2727,18 +2733,32 @@ function editSpot(s){const t=T(),isNew=!s;s=s||{id:uid('s'),cat:S.ui.spotCat&&S.
     const n={...s,name:o.name,local:o.local,cat:o.cat,must:o.must,note:o.note,url:o.url};if(o.station)n.station=o.station;else delete n.station;if(num(o.lat)&&num(o.lng)){n.lat=o.lat;n.lng=o.lng}else{delete n.lat;delete n.lng}
     const cur=T().spots.find(x=>x.id===s.id);if(cur)Object.assign(cur,n);else T().spots.push(n)},onDelete:isNew?null:()=>delSpot(s.id)})}
 /* 匯入景點：貼上 JSON 名單（通常由 Claude 研究後整理） */
-function importParse(txt){txt=String(txt||'').replace(/[\u201C\u201D\u201E\u201F\u2033\uFF02]/g,'"').replace(/[\u200B-\u200D\uFEFF]/g,'').replace(/\u00A0/g,' ').replace(/[\r\n\u2028\u2029]+/g,' ').trim().replace(/^```(?:json)?\s*|\s*```$/g,'');
-  const a=txt.indexOf('['),b=txt.lastIndexOf(']');let arr=null;
-  try{const j=JSON.parse(txt);arr=Array.isArray(j)?j:(j.spots||null)}catch(e){if(a>=0&&b>a){try{arr=JSON.parse(txt.slice(a,b+1))}catch(_){}}}
-  return Array.isArray(arr)?arr.filter(x=>x&&typeof x==='object'&&String(x.name||x.local||'').trim()):null}
-function importPlan(arr){const t=T(),norm=v=>String(v||'').trim().toLowerCase();
+function importParse(txt){
+  const base=String(txt||'').replace(/[\u200B-\u200D\uFEFF]/g,'').replace(/\u00A0/g,' ').replace(/[\r\n\u2028\u2029]+/g,' ').trim().replace(/^```(?:json)?\s*|\s*```$/g,'');
+  const fix=s=>s.replace(/,\s*([}\]])/g,'$1');
+  const smart=s=>s.replace(/[\u201C\u201D\u201E\u201F\u2033\uFF02]/g,'"');
+  const tryWhole=s=>{const a=s.indexOf('['),b=s.lastIndexOf(']');for(const c of [s,a>=0&&b>a?s.slice(a,b+1):null]){if(!c)continue;try{const j=JSON.parse(fix(c));const r=Array.isArray(j)?j:(j&&j.spots);if(Array.isArray(r))return r}catch(_){}}return null};
+  let arr=tryWhole(base)||tryWhole(smart(base)),bad=0;
+  if(!arr){/* 整段壞掉時，逐筆 {…} 解析，壞的那幾筆才略過 */
+    const objs=[];let d=0,st=-1,q=false,esc=false;const s=base;
+    for(let i=0;i<s.length;i++){const ch=s[i];if(q){if(esc)esc=false;else if(ch==='\\')esc=true;else if(ch==='"')q=false;continue}
+      if(ch==='"')q=true;else if(ch==='{'){if(d===0)st=i;d++}else if(ch==='}'&&d>0){d--;if(d===0&&st>=0){objs.push(s.slice(st,i+1));st=-1}}}
+    if(objs.length){arr=[];objs.forEach(o=>{let v=null;for(const c of [o,smart(o)]){try{v=JSON.parse(fix(c));break}catch(_){}}if(v&&typeof v==='object'&&!Array.isArray(v)&&!v.spots)arr.push(v);else bad++})}}
+  if(!Array.isArray(arr))return null;
+  const out=arr.filter(x=>x&&typeof x==='object'&&String(x.name||x.local||'').trim());out.bad=bad;return out}
+function importPlan(arr,force){const t=T(),norm=v=>String(v||'').trim().toLowerCase();
   const key=v=>String(v||'').split('·')[0].normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase().replace(/[（(].*?[)）]/g,'').replace(/[^a-z0-9\u3400-\u9fff]/g,'');
   const exist=t.spots.map(s=>({k:[key(s.name),key(s.local)].filter(k=>k.length>=2),s}));
-  const isDup=x=>{const ks=[key(x.name),key(x.local)].filter(k=>k.length>=2);return exist.some(e=>e.k.some(a=>ks.some(b=>a===b||(Math.min(a.length,b.length)>=5&&(a.includes(b)||b.includes(a)))))||(hasLL(e.s)&&num(+x.lat)&&x.lat!=null&&km(e.s,{lat:+x.lat,lng:+x.lng})<0.04&&e.k.some(a=>ks.some(b=>a.slice(0,4)===b.slice(0,4)))))};
-  const have=new Set(t.spots.flatMap(s=>[norm(s.name),norm(s.local)]).filter(Boolean));
+  const near=(a,b)=>a===b||(Math.min(a.length,b.length)>=5&&Math.min(a.length,b.length)/Math.max(a.length,b.length)>=.8&&(a.includes(b)||b.includes(a)));
+  const isDup=x=>{const nk=key(x.name);return exist.some(e=>{const ek=key(e.s.name);if(nk.length>=2&&ek.length>=2&&near(nk,ek))return true;
+    const lk=key(x.local),elk=key(e.s.local);if(lk.length>=4&&lk===elk&&nk.slice(0,3)===ek.slice(0,3))return true;
+    return hasLL(e.s)&&x.lat!=null&&num(+x.lat)&&km(e.s,{lat:+x.lat,lng:+x.lng})<0.03&&nk.length>=4&&nk.slice(0,4)===ek.slice(0,4)})};
+  const have=new Set(t.spots.map(s=>norm(s.name)).filter(Boolean));
   const newCats=[],items=[],dup=[];
+  const seen=new Set();
   arr.forEach(x=>{const name=String(x.name||x.local).trim(),local=String(x.local||'').trim();
-    if(have.has(norm(name))||(local&&have.has(norm(local)))||isDup({name,local,lat:x.lat,lng:x.lng})){dup.push(name);return}have.add(norm(name));if(local)have.add(norm(local));
+    if(seen.has(norm(name)))return;seen.add(norm(name));
+    if(!force&&(have.has(norm(name))||isDup({name,local,lat:x.lat,lng:x.lng}))){dup.push(name);return}
     const cq=norm(x.cat||x.category);let c=t.categories.find(c=>norm(c.id)===cq||norm(c.name)===cq)||newCats.find(c=>norm(c.name)===cq);
     if(!c&&cq&&isOwnerish()){c={id:uid('c'),name:String(x.cat||x.category).trim(),color:PALETTE[(t.categories.length+newCats.length)%PALETTE.length],icon:'pin'};newCats.push(c)}
     if(!c)c=t.categories[0]||{id:''};
@@ -2753,16 +2773,20 @@ function spotImport(){const t=T();
       <div class="imp-step"><span class="n">1</span><div><b>複製格式說明</b><small>已包含這趟旅程的城市和你們的類別</small><button type="button" class="btn sm solid" id="impFmt">${ic('copy')}複製格式說明</button></div></div>
       <div class="imp-step"><span class="n">2</span><div><b>貼給 Claude，補上你的需求</b><small>例如：4 天、喜歡咖啡廳和古著、不想走太多路，找 15 個</small></div></div>
       <div class="imp-step"><span class="n">3</span><div><b>把 Claude 的回覆整段貼在下面</b><small>前後的說明文字不用刪</small></div></div>
-      <textarea class="inp mono" id="impTxt" style="min-height:160px;font-size:13px" placeholder="在這裡貼上 Claude 的回覆"></textarea>
+      <textarea class="inp mono" id="impTxt" style="min-height:160px" placeholder="在這裡貼上 Claude 的回覆"></textarea>
       <div class="hint" id="impHint"></div></div></div>
     <div class="m-foot"><button class="btn" data-act="close-modal">取消</button><button class="btn solid" id="impGo" disabled>匯入</button></div>`);
-  let plan=null;const hint=$('#impHint'),go=$('#impGo');
-  $('#impTxt').oninput=e=>{const arr=importParse(e.target.value);plan=null;go.disabled=true;
+  let plan=null,arr=null,force=false;const hint=$('#impHint'),go=$('#impGo');
+  const draw=()=>{plan=importPlan(arr,force);const noLL=plan.items.filter(s=>!hasLL(s)).length;
+    hint.innerHTML=`可匯入 <b>${plan.items.length}</b> 個景點`+(plan.newCats.length?`，會新增類別：${esc(plan.newCats.map(c=>c.name).join('、'))}`:'')+(noLL?`，其中 ${noLL} 個沒有座標`:'')+'。'
+      +(arr.bad?`<br><span style="color:#B3261E">有 ${arr.bad} 筆格式壞掉讀不到，請請 Claude 重新輸出那幾筆。</span>`:'')
+      +(plan.dup.length||force?`<label class="imp-dup"><input type="checkbox" id="impForce" ${force?'checked':''}> 這些看起來已經在景點清單裡，預設略過；勾選就一起匯入：<br><small>${esc((plan.dup.length?plan.dup:importPlan(arr,false).dup).join('、'))}</small></label>`:'');
+    const f=$('#impForce');if(f)f.onchange=()=>{force=f.checked;draw()};
+    go.disabled=!plan.items.length};
+  $('#impTxt').oninput=e=>{arr=importParse(e.target.value);plan=null;force=false;go.disabled=true;
     if(!e.target.value.trim()){hint.textContent='';return}
     if(!arr||!arr.length){hint.textContent='讀不到景點，請確認是整段完整貼上。';return}
-    plan=importPlan(arr);const noLL=plan.items.filter(s=>!hasLL(s)).length;
-    hint.innerHTML=`可匯入 <b>${plan.items.length}</b> 個景點`+(plan.dup.length?`，略過 ${plan.dup.length} 個已存在的（${esc(plan.dup.slice(0,3).join('、'))}${plan.dup.length>3?'…':''}）`:'')+(plan.newCats.length?`，會新增類別：${esc(plan.newCats.map(c=>c.name).join('、'))}`:'')+(noLL?`，其中 ${noLL} 個沒有座標`:'')+'。';
-    go.disabled=!plan.items.length};
+    draw()};
   $('#impFmt').onclick=()=>copyText(`請幫我研究「${t.city||t.name}」值得去的景點，整理成 JSON 陣列給我（只要 JSON）。每個景點格式：
 {"name":"中文名稱","local":"當地語言名稱或地址","cat":"類別","must":true/false,"note":"一兩句推薦理由","lat":緯度,"lng":經度,"url":"Google Maps 連結（可省略）"}
 類別請從這些挑：${t.categories.map(c=>c.name).join('、')}${isOwnerish()?'（真的不適合也可以用新的類別名稱）':''}。`);
