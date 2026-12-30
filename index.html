@@ -971,6 +971,7 @@ body.editing .day-panel .day-tabs{top:calc(var(--head-h) + 44px)}
 #dayHead[hidden]{display:none}
 @media (max-width:1020px){.narrow-only{display:inline-flex}.day-panel{padding:12px;border-radius:0 16px 16px 16px}.dh-n{font-size:34px}.dh-t h3{font-size:19px}.dpill{flex-basis:48px}}
 #dayGridWrap[hidden],#dayTabs[hidden],#dayTable[hidden]{display:none!important}
+.g-note{margin-right:auto}
 .grid-tools{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 .grid-wrap{overflow:auto;max-height:min(62vh,640px);max-height:min(62dvh,640px);border:1.5px solid var(--ink);border-radius:var(--r-md);background:var(--paper);overscroll-behavior:none;-webkit-overflow-scrolling:touch}
 .grid-full{position:fixed;inset:0;z-index:2000;background:var(--bg);display:flex;flex-direction:column;padding:calc(10px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom))}
@@ -2161,7 +2162,8 @@ function applyActDrop(sid,beforeId){
 }
 /* ================= 行程總表（每天一欄、每小時一列） ================= */
 const gridView=()=>S.ui.dayView==='grid';
-function gridData(mode){
+const gridNote=()=>S.ui.gridNote!==false;
+function gridData(mode,withNote=gridNote()){
   const t=T(),cols=t.days.map((day,i)=>{
     const list=mode==='act'?actualList(day):plannedList(day);let last=-1;
     const ents=list.map(st=>{
@@ -2171,6 +2173,7 @@ function gridData(mode){
       if(log){const pl=logPlace(st);name=pl&&pl.name?pl.name:(st.text||'');if(pl&&pl.name&&st.text)sub=st.text}
       else{name=resolve(st).name;if(mode==='act'&&st.anote)sub=st.anote}
       const lab=tm?tm.replace(':',''):(!log&&slotOf(st.slot)?slotOf(st.slot)[1]:'');
+      if(!withNote)sub='';
       return{r,text:`${lab?lab+' ':''}${name}${sub?'：'+sub:''}`,id:st.id}});
     return{i,ds:dayDate(t,i),title:day.title||'',ents}});
   const all=cols.flatMap(c=>c.ents.filter(e=>e.r>=0).map(e=>Math.floor(e.r/60)));
@@ -2181,11 +2184,12 @@ function gridData(mode){
   return{cols,h0,h1,hasNone,stayRuns};
 }
 const hourLabel=h=>h>=24?`${String(h-24).padStart(2,'0')}:00`:`${String(h).padStart(2,'0')}:00`;
+const gridNoteSeg=()=>`<span class="seg g-note"><button class="${gridNote()?'':'on'}" data-act="grid-note" data-v="0">只有標題</button><button class="${gridNote()?'on':''}" data-act="grid-note" data-v="1">標題＋備註</button></span>`;
 function renderDayTable(){
   const mode=actMode()?'act':'plan',{cols,h0,h1,hasNone,stayRuns}=gridData(mode),today=todayIso();
   const hours=[];for(let h=h0;h<=h1;h++)hours.push(h);
   const cell=(c,list)=>`<td class="gc${c.ds===today?' today':''}" data-act="grid-day" data-i="${c.i}">${list.map(e=>`<div>${esc(e.text)}</div>`).join('')}</td>`;
-  return `<div class="grid-tools"><button class="btn sm" data-act="grid-full">${ic('expand')}全螢幕</button><button class="btn sm solid" data-act="grid-xlsx">${ic('file')}下載 Excel</button></div>
+  return `<div class="grid-tools">${mode==='act'?gridNoteSeg():''}<button class="btn sm" data-act="grid-full">${ic('expand')}全螢幕</button><button class="btn sm solid" data-act="grid-xlsx">${ic('file')}下載 Excel</button></div>
   <div class="grid-wrap"><table class="dgrid">
     <thead>
       <tr class="g-date"><th></th>${cols.map(c=>`<th class="${c.ds===today?'today':''}">${md(c.ds)}<small>週${wk(c.ds)} · DAY ${c.i+1}</small></th>`).join('')}</tr>
@@ -2200,7 +2204,7 @@ function renderDayTable(){
 function fixGridSticky(root){const tb=root&&root.querySelector('.dgrid');if(!tb)return;requestAnimationFrame(()=>{let top=0;tb.querySelectorAll('thead tr').forEach(tr=>{[...tr.children].forEach(c=>c.style.top=top+'px');top+=tr.getBoundingClientRect().height})})}
 function openGridFull(){
   closeGridFull();const d=document.createElement('div');d.className='grid-full';d.id='gridFull';
-  d.innerHTML=`<div class="gf-head"><b>${esc(T().name||'')}・${actMode()?'實際':'計畫'}總表</b><span class="gf-r"><button class="btn sm solid" data-act="grid-xlsx">${ic('file')}Excel</button><button class="ibtn" data-act="grid-full-close" aria-label="關閉">${ic('x')}</button></span></div>`+renderDayTable().replace(/^[\s\S]*?(<div class="grid-wrap">)/,'$1');
+  d.innerHTML=`<div class="gf-head"><b>${esc(T().name||'')}・${actMode()?'實際':'計畫'}總表</b><span class="gf-r">${actMode()?gridNoteSeg():''}<button class="btn sm solid" data-act="grid-xlsx">${ic('file')}Excel</button><button class="ibtn" data-act="grid-full-close" aria-label="關閉">${ic('x')}</button></span></div>`+renderDayTable().replace(/^[\s\S]*?(<div class="grid-wrap">)/,'$1');
   document.body.appendChild(d);document.documentElement.classList.add('gf-lock');fixGridSticky(d);
 }
 function closeGridFull(){const d=document.getElementById('gridFull');if(d){d.remove();document.documentElement.classList.remove('gf-lock')}}
@@ -2214,7 +2218,7 @@ async function exportGridExcel(){
   const sStay={font:{sz:11},fill:{fgColor:{rgb:'DCEAF7'}},alignment:{horizontal:'center',vertical:'center',wrapText:true},border};
   const sTime={font:{bold:true,sz:11},alignment:{horizontal:'center',vertical:'top'},border};
   const sCell={font:{sz:11},alignment:{vertical:'top',wrapText:true},border};
-  [['act','總表（實際）'],['plan','總表（計畫）']].forEach(([mode,name])=>{
+  [['act',gridNote()?'總表（實際＋備註）':'總表（實際）'],['plan','總表（計畫）']].forEach(([mode,name])=>{
     const{cols,h0,h1,hasNone,stayRuns}=gridData(mode),n=cols.length,rows=[],merges=[],heights=[];
     const c0=v=>({v:v??'',t:'s'});
     rows.push([{v:`${t.name||'旅行'}　${mode==='act'?'實際行程':'計畫行程'}`,t:'s',s:{font:{bold:true,sz:16}}}]);heights.push({hpt:30});
@@ -2979,6 +2983,7 @@ const A={
  'day-view':el=>{S.ui.dayView=el.dataset.v;save();renderDays();if(el.dataset.v==='day'&&dayMap)setTimeout(()=>dayMap.invalidateSize(),60)},
  'grid-day':el=>{closeGridFull();S.ui.day=+el.dataset.i;S.ui.dayView='day';save();renderDays();setTimeout(()=>{dayMap&&dayMap.invalidateSize();$('#dayTabs').scrollIntoView({behavior:'smooth',block:'start'})},60)},
  'grid-xlsx':()=>exportGridExcel(),
+ 'grid-note':el=>{S.ui.gridNote=el.dataset.v==='1';save();const full=!!document.getElementById('gridFull');renderAll();if(full)openGridFull()},
  'grid-full':()=>openGridFull(),
  'grid-full-close':()=>closeGridFull(),
  'day-mode':el=>{S.ui.dayMode=el.dataset.m;save();renderDays()},
